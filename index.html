@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>YBR Staff Forms</title>
+<link rel="icon" href="favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:wght@400;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1a30);--ink:light-dark(#14223f,#eef2f8);--navy:#1c2d4e;--pri:light-dark(#1c2d4e,#f5a01a);--prit:light-dark(#fff,#14223f);--acc:#f5a01a;--grn:#8cc63f;--blu:#2aa3d8;--mute:light-dark(#5f5f5f,#a3a3a3);--grey:light-dark(#edf0f5,#1c2a45);--grey2:light-dark(#cdd4e0,#34456a);--red:light-dark(#c8001f,#ff5c73);--ok:light-dark(#2f7a12,#8cc63f);--warn:light-dark(#9a5b00,#f5a01a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 'Source Sans 3',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Libre Caslon Text',Georgia,serif;font-weight:700;line-height:1.1;margin:0 0 .5em}h1{font-size:clamp(30px,4.5vw,44px)}h2{font-size:24px}h3{font-size:18px}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,3vw,32px)}
+pre,.scroll{overflow-x:auto}button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--grey2)}.stack td{display:flow-root;border:0!important;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-size:13px}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<style>
+.top{background:var(--navy);color:#fff}
+.top::after{content:'';display:block;height:6px;background:linear-gradient(90deg,var(--acc) 0 45%,var(--grn) 45% 70%,var(--blu) 70%)}
+.topin{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 24px;padding-top:14px}
+.brandrow{display:flex;align-items:center;gap:16px}.brandrow img{height:60px;width:auto;border-radius:6px;flex:none}
+.brand b{display:block;font-family:'Libre Caslon Text',Georgia,serif;font-size:clamp(22px,3vw,30px);line-height:1.05}
+.brand .tag{display:block;color:#c9d3e6;font-size:14px;margin-top:4px}
+#who{display:block;color:#c9d3e6;font-size:14px;margin:8px 0 12px}
+#who select{background:#14223f;color:#fff;border:1px solid #7f8fb0;border-radius:4px;padding:2px 6px;font-size:14px}
+#who button{background:none;border:1px solid #7f8fb0;border-radius:4px;color:#fff;padding:2px 10px;margin-left:6px;cursor:pointer;font-size:13px;min-height:30px}
+nav{display:flex;gap:2px;align-self:flex-end}
+nav a{flex:none;color:#dfe5f1;text-decoration:none;padding:12px 14px;font-weight:600;font-size:15px;border-radius:4px 4px 0 0}
+nav a:hover{color:#fff;background:#2a3d64}nav a[aria-current]{background:var(--acc);color:#14223f}
+nav .badge{display:inline-block;background:#fff;color:#14223f;border-radius:10px;padding:0 7px;font-size:12px;margin-left:4px}
+#banner:not(:empty){background:var(--grey);padding:10px 0;font-size:15px}#banner p{margin:0}
+</style>
+<header class="top"><div class="wrap topin">
+ <div class="brand"><div class="brandrow"><img src="ybr-logo.jpg" alt="YBR, Yeshivah-Beth Rivkah Colleges"><div><b>Staff Forms &amp; Approvals</b><span class="tag">Yeshivah-Beth Rivkah Colleges</span></div></div><span id="who"></span></div>
+ <nav id="nav" class="scroll" aria-label="Sections"></nav>
+</div></header>
+<div id="banner"></div>
+
+<style>
+main.wrap{padding-top:28px;padding-bottom:80px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:28px;align-items:start}@media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.card{border-top:4px solid var(--ink);padding-top:16px;margin-bottom:28px}
+label{display:block;font-size:14px;font-weight:600;margin-bottom:14px}
+label input:not([type=checkbox]),label select,label textarea,.in{display:block;width:100%;margin-top:5px;font-size:16px;font-weight:400;padding:10px 11px;border:1.5px solid var(--grey2);border-radius:4px;background:var(--bg);min-height:44px}
+textarea{min-height:110px;resize:vertical}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 16px}.row .full{grid-column:1/-1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:0 18px;border:1.5px solid var(--ink);border-radius:4px;background:var(--bg);font-weight:700;cursor:pointer;text-decoration:none;color:inherit}
+.btn.primary{background:var(--pri);color:var(--prit);border-color:var(--pri)}.btn.danger{border-color:var(--red);color:var(--red)}.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+.btn:disabled{opacity:.5;cursor:default}.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.mute{color:var(--mute)}.note{font-size:14px;color:var(--mute)}.bad{color:var(--red)}
+.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:20px}
+.pick{display:block;text-align:left;background:none;border:0;border-top:4px solid var(--ink);padding:14px 0 0;cursor:pointer;color:inherit}
+.pick:hover h3{color:var(--blu)}.pick p{margin:0;color:var(--mute);font-size:15px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 10px;border-bottom:1px solid var(--grey2);vertical-align:top}
+th{font-size:13px;color:var(--mute);font-weight:600;border-bottom:2px solid var(--ink)}
+tbody tr[data-open]{cursor:pointer}tbody tr[data-open]:hover td{background:var(--grey)}tr.sel td{background:var(--grey)}
+td.nw{white-space:nowrap}
+.st{display:inline-block;font-size:13px;font-weight:700;padding:1px 10px;border-radius:12px;border:1.5px solid currentColor;white-space:nowrap}
+.st.Pending{color:var(--warn)}.st.Approved{color:var(--ok)}.st.Rejected{color:var(--red)}.st.Info{color:var(--blu)}.st.Withdrawn{color:var(--mute)}
+.kv{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:6px 14px;margin:0 0 16px;font-size:16px}.kv dt{color:var(--mute)}.kv dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.route{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px;margin:0 0 16px}.route span{border:1.5px solid var(--grey2);border-radius:4px;padding:3px 8px}
+.route .done{border-color:var(--ok)}.route .now{border-color:var(--acc);font-weight:700}
+.tl{list-style:none;margin:0;padding:0}.tl li{border-left:2px solid var(--grey2);padding:0 0 12px 14px;position:relative;font-size:15px}
+.tl li::before{content:'';position:absolute;left:-6px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--acc)}.tl small{display:block;color:var(--mute);font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));border-top:4px solid var(--ink);margin-bottom:22px}
+.stats div{padding:12px 14px 12px 0}.stats b{display:block;font-size:36px;line-height:1;font-family:'Libre Caslon Text',Georgia,serif}.stats span{font-size:14px;color:var(--mute)}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 12px}
+.cols3{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:0 32px;margin-top:32px}.hb{display:grid;grid-template-columns:minmax(6em,12em) minmax(0,1fr) 2.5em;gap:10px;align-items:center;margin:5px 0;font-size:14px}.hb i{display:block;height:14px;background:var(--acc)}
+.ed{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.1fr) auto minmax(0,1.6fr) auto;gap:8px;align-items:end;padding:10px 0;border-bottom:1px solid var(--grey2)}
+.ed.step{grid-template-columns:minmax(0,1.2fr) minmax(0,1.5fr) minmax(0,1.2fr) minmax(0,1fr) auto}
+.ed label{margin:0}.ed .chk{display:flex;gap:6px;align-items:center;min-height:44px;font-size:14px}
+@media(max-width:760px){.ed,.ed.step{grid-template-columns:minmax(0,1fr)}}
+.iconb{min-width:36px;min-height:36px;border:1.5px solid var(--grey2);background:var(--bg);border-radius:4px;cursor:pointer}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:6px;max-width:min(92vw,620px);z-index:20;font-size:15px}
+.req::after{content:' *';color:var(--red)}
+</style>
+<main class="wrap" id="main"><p class="mute">Loading…</p></main>
+<div id="toast" role="status" hidden></div>
+
+<script src="config.js"></script>
+<script src="msal-browser.min.js"></script>
+<script>
+{
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const h=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const clone=o=>JSON.parse(JSON.stringify(o));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const fdate=iso=>{if(!iso)return '';const d=new Date(iso);return isNaN(d)?h(iso):`${d.getDate()} ${MON[d.getMonth()]} ${d.getFullYear()}`};
+const ftime=iso=>{const d=new Date(iso);return isNaN(d)?'':`${fdate(iso)}, ${pad(d.getHours())}:${pad(d.getMinutes())}`};
+const lc=s=>String(s||'').trim().toLowerCase();
+const slug=s=>lc(s).replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'').slice(0,40)||'field';
+const daysSince=iso=>(Date.now()-new Date(iso))/864e5;
+function toast(m,ms=4500){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,ms)}
+const STL={Pending:'Waiting for approval',Info:'More information requested',Approved:'Approved',Rejected:'Rejected',Withdrawn:'Withdrawn'};
+const st=s=>`<span class="st ${h(s)}">${h(STL[s]||s)}</span>`;
+
+/* ---------- defaults ---------- */
+const FIELD_TYPES={text:'Short text',textarea:'Long text',select:'Choice',date:'Date',datetime:'Date and time',number:'Number',yesno:'Yes / no',file:'Attachment'};
+const STEP_TYPES={manager:'Submitter’s line manager (Entra ID)',manager2:'Line manager’s manager (Entra ID)',role:'Person in a role (same campus)',person:'A named person'};
+const DEFAULT_FORMS=[
+ {id:'student_incident',name:'Student incident report',desc:'Injury, behaviour, bullying, property damage or a child safety concern involving a student.',active:true,summary:'what_happened',fields:[
+  {k:'when',l:'Date and time of incident',t:'datetime',req:true},{k:'location',l:'Location',t:'text',req:true},
+  {k:'category',l:'Category',t:'select',req:true,o:['Injury / first aid','Behaviour','Bullying','Property damage','Child safety concern','Other']},
+  {k:'severity',l:'Severity',t:'select',req:true,o:['Low','Medium','High']},{k:'students',l:'Students involved (name and year level)',t:'text',req:true},
+  {k:'what_happened',l:'What happened',t:'textarea',req:true},{k:'action',l:'Immediate action taken',t:'textarea',req:true},
+  {k:'parent_contacted',l:'Parent or guardian contacted?',t:'yesno',req:true},{k:'attachment',l:'Photo or document',t:'file'}],
+  steps:[{type:'manager'},{type:'role',role:'Campus Principal',if:{k:'severity',v:'High'}}]},
+ {id:'whs_hazard',name:'WHS hazard or injury report',desc:'A hazard, near miss or staff injury at work.',active:true,summary:'description',fields:[
+  {k:'when',l:'Date and time',t:'datetime',req:true},{k:'location',l:'Location',t:'text',req:true},
+  {k:'type',l:'Type',t:'select',req:true,o:['Hazard','Near miss','Staff injury','Visitor injury']},
+  {k:'description',l:'Describe the hazard or injury',t:'textarea',req:true},{k:'lost_time',l:'Time off work needed?',t:'yesno'},{k:'attachment',l:'Photo',t:'file'}],
+  steps:[{type:'manager'},{type:'role',role:'WHS Officer'},{type:'role',role:'Business Manager',if:{k:'lost_time',v:'Yes'}}]},
+ {id:'excursion',name:'Excursion compliance checklist',desc:'Risk assessment and approvals for an excursion or camp.',active:true,summary:'destination',fields:[
+  {k:'destination',l:'Destination and activity',t:'text',req:true},{k:'date',l:'Date',t:'date',req:true},{k:'students',l:'Number of students',t:'number',req:true},
+  {k:'ratio',l:'Staff-to-student ratio meets policy?',t:'yesno',req:true},{k:'risk',l:'Key risks and controls',t:'textarea',req:true},{k:'attachment',l:'Risk assessment',t:'file'}],
+  steps:[{type:'manager'},{type:'role',role:'Campus Principal'}]},
+ {id:'staff_declaration',name:'Staff declaration',desc:'Annual acknowledgements such as the Child Safety Code of Conduct.',active:true,summary:'declaration',fields:[
+  {k:'declaration',l:'Declaration',t:'select',req:true,o:['Child Safety Code of Conduct','ICT Acceptable Use','Conflict of interest','WWCC details current']},
+  {k:'agree',l:'I have read and agree to this declaration',t:'yesno',req:true},{k:'notes',l:'Notes',t:'textarea'}],
+  steps:[{type:'role',role:'People and Culture'}]},
+ {id:'it_request',name:'IT request',desc:'Equipment, software, access or a repair.',active:true,summary:'request',fields:[
+  {k:'request',l:'What do you need?',t:'textarea',req:true},{k:'category',l:'Category',t:'select',req:true,o:['Hardware','Software','Account or access','Repair','Other']},
+  {k:'cost',l:'Estimated cost (AU$, if known)',t:'number'},{k:'needed_by',l:'Needed by',t:'date'}],
+  steps:[{type:'role',role:'ICT'}]},
+ {id:'facilities',name:'Facilities request',desc:'Maintenance, cleaning or room set-up.',active:true,summary:'request',fields:[
+  {k:'location',l:'Location',t:'text',req:true},{k:'request',l:'What needs doing?',t:'textarea',req:true},{k:'urgent',l:'Is it urgent or a safety issue?',t:'yesno'},{k:'attachment',l:'Photo',t:'file'}],
+  steps:[{type:'role',role:'Facilities'}]}
+];
+const DEFCFG={roles:[],campuses:['Main campus'],overdueDays:3};
+const ROLE_SUGGEST=['Admin','Leadership','Campus Principal','WHS Officer','Business Manager','People and Culture','ICT','Facilities','Fallback approver'];
+
+/* ---------- state ---------- */
+const CONF=window.SF_CONFIG||{};
+const S={demo:false,loaded:false,me:null,subs:[],forms:[],cfg:clone(DEFCFG),view:'new',formId:null,sel:null,editing:null,F:{campus:'',dept:'',form:'',status:'',from:'',to:'',q:''}};
+const isAdmin=()=>S.cfg.roles.some(r=>r.role==='Admin'&&lc(r.email)===S.me.email);
+const leaderCampuses=()=>S.cfg.roles.filter(r=>r.role==='Leadership'&&lc(r.email)===S.me.email).map(r=>r.campus||'All');
+const canDash=()=>isAdmin()||leaderCampuses().length>0;
+const cur=s=>s.route&&s.route[s.step];
+const mine=()=>S.subs.filter(s=>s.by.email===S.me.email);
+const toApprove=()=>S.subs.filter(s=>s.status==='Pending'&&cur(s)&&cur(s).email===S.me.email);
+const decided=()=>S.subs.filter(s=>(s.hist||[]).some(x=>x.by===S.me.email&&/^(Approved|Rejected|Asked)/.test(x.what))&&!(s.status==='Pending'&&cur(s)?.email===S.me.email));
+const visibleInDash=()=>{if(isAdmin())return S.subs;const c=leaderCampuses();return c.includes('All')?S.subs:S.subs.filter(s=>c.includes(s.campus))};
+const roleHolder=(role,campus)=>{const r=S.cfg.roles.filter(x=>x.role===role);const p=r.find(x=>x.campus===campus)||r.find(x=>!x.campus||x.campus==='All');return p?{email:lc(p.email),name:p.name||p.email}:null};
+
+/* ---------- Microsoft 365: SharePoint lists through Microsoft Graph ---------- */
+const LISTS={subs:'StaffFormSubmissions',forms:'StaffFormDefinitions',settings:'StaffFormSettings'};
+const SCOPES=['User.Read','User.Read.All','Sites.ReadWrite.All'].concat(CONF.sendEmail===false?[]:['Mail.Send']);
+let MS=null;const IDS={subs:{},forms:{},settings:{}};
+async function token(scopes){
+ scopes=scopes||SCOPES;
+ try{return (await MS.pca.acquireTokenSilent({scopes,account:MS.account})).accessToken}
+ catch(e){if((window.msal&&e instanceof msal.InteractionRequiredAuthError)||/interaction_required|consent_required|login_required|no_tokens_found/.test(e.errorCode||'')){await MS.pca.acquireTokenRedirect({scopes,account:MS.account});return new Promise(()=>{})}throw e}}
+async function gx(method,path,body,opt={}){
+ const url=path.startsWith('https://')?path:'https://graph.microsoft.com/v1.0'+path;
+ for(let tries=0;tries<5;tries++){
+  const headers={Authorization:'Bearer '+await token(opt.scopes),Prefer:'HonorNonIndexedQueriesWarningMayFailRandomly'};
+  if(!opt.raw)headers['Content-Type']='application/json';
+  const r=await fetch(url,{method,headers,body:opt.raw?body:body?JSON.stringify(body):undefined});
+  if(r.status===429||r.status===503||r.status===504){await sleep((+r.headers.get('Retry-After')||2)*1000);continue}
+  if(r.status===202||r.status===204)return null;
+  const j=await r.json().catch(()=>({}));
+  if(!r.ok){const err=new Error((j.error&&j.error.message)||('Microsoft 365 error '+r.status));err.status=r.status;throw err}
+  return j}
+ throw new Error('Microsoft 365 is busy. Please try again in a minute.')}
+const listPath=k=>`/sites/${MS.siteId}/lists/${MS.lists[k]}/items`;
+async function listItems(k){
+ let url=listPath(k)+'?expand=fields(select=Title,Data)&$top=500';const out=[];
+ while(url){const j=await gx('GET',url);
+  for(const it of j.value||[]){const f=it.fields||{};let d;try{d=JSON.parse(f.Data||'{}')}catch(e){continue}if(!f.Title)continue;IDS[k][f.Title]=it.id;out.push({...d,id:f.Title})}
+  url=j['@odata.nextLink']}
+ return out}
+async function getItem(k,id){const iid=IDS[k][id];if(!iid)return null;const j=await gx('GET',`${listPath(k)}/${iid}?expand=fields(select=Title,Data)`);return {...JSON.parse(j.fields.Data||'{}'),id}}
+function colsFor(k,o){
+ if(k!=='subs')return {};
+ return {Status:o.status,FormName:o.formName,Campus:o.campus||'',Department:o.dept||'',SubmittedBy:o.by.name,SubmitterEmail:o.by.email,ApproverEmail:cur(o)?.email||'',SubmittedOn:o.at}}
+async function putItem(k,o){
+ const{id,...r}=o;const fields={Title:id,Data:JSON.stringify(r),...colsFor(k,o)};
+ const iid=IDS[k][id];
+ if(iid)await gx('PATCH',`${listPath(k)}/${iid}/fields`,fields);
+ else{const j=await gx('POST',listPath(k),{fields});IDS[k][id]=j.id}}
+async function delItem(k,id){const iid=IDS[k][id];if(iid){await gx('DELETE',`${listPath(k)}/${iid}`);delete IDS[k][id]}}
+
+/* ---------- preview directory (used only when config.js is empty) ---------- */
+const DEMO_PEOPLE=[
+ {email:'alex.morgan@example.edu.au',name:'Alex Morgan',title:'Teacher',campus:'North',dept:'Science',mgr:'sarah.nguyen@example.edu.au'},
+ {email:'priya.shah@example.edu.au',name:'Priya Shah',title:'Teacher',campus:'South',dept:'English',mgr:'tom.riley@example.edu.au'},
+ {email:'sarah.nguyen@example.edu.au',name:'Sarah Nguyen',title:'Head of Science',campus:'North',dept:'Science',mgr:'david.okafor@example.edu.au'},
+ {email:'tom.riley@example.edu.au',name:'Tom Riley',title:'Head of English',campus:'South',dept:'English',mgr:'grace.liu@example.edu.au'},
+ {email:'david.okafor@example.edu.au',name:'David Okafor',title:'Principal, North campus',campus:'North',dept:'Leadership'},
+ {email:'grace.liu@example.edu.au',name:'Grace Liu',title:'Principal, South campus',campus:'South',dept:'Leadership'},
+ {email:'jordan.ellis@example.edu.au',name:'Jordan Ellis',title:'ICT Systems Administrator',campus:'North',dept:'ICT'}];
+const person=e=>DEMO_PEOPLE.find(p=>p.email===lc(e));
+const DEMO_CFG={campuses:['North','South'],overdueDays:3,roles:[
+ {email:'jordan.ellis@example.edu.au',name:'Jordan Ellis',role:'Admin',campus:'All'},{email:'jordan.ellis@example.edu.au',name:'Jordan Ellis',role:'ICT',campus:'All'},
+ {email:'david.okafor@example.edu.au',name:'David Okafor',role:'Leadership',campus:'North'},{email:'david.okafor@example.edu.au',name:'David Okafor',role:'Campus Principal',campus:'North'},
+ {email:'grace.liu@example.edu.au',name:'Grace Liu',role:'Leadership',campus:'South'},{email:'grace.liu@example.edu.au',name:'Grace Liu',role:'Campus Principal',campus:'South'},
+ {email:'grace.liu@example.edu.au',name:'Grace Liu',role:'WHS Officer',campus:'All'},{email:'david.okafor@example.edu.au',name:'David Okafor',role:'People and Culture',campus:'All'},
+ {email:'jordan.ellis@example.edu.au',name:'Jordan Ellis',role:'Facilities',campus:'All'},{email:'grace.liu@example.edu.au',name:'Grace Liu',role:'Business Manager',campus:'All'}]};
+function demoData(){
+ let seed=11;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280,pick=a=>a[Math.floor(rnd()*a.length)];
+ const staff=DEMO_PEOPLE.filter(p=>p.mgr),out=[];
+ const texts={student_incident:['Student cut hand on broken glassware in lab','Verbal altercation between two Year 8 students','Student fell on wet stairs near the gym'],whs_hazard:['Loose carpet at library entrance','Leaking roof in staff room'],excursion:['Year 9 visit to Melbourne Museum','Year 7 camp at Phillip Island'],staff_declaration:['Child Safety Code of Conduct'],it_request:['Replace cracked laptop screen','Access to timetable software'],facilities:['Broken blind in room S12','Set up hall for assembly']};
+ for(let i=0;i<34;i++){
+  const p=pick(staff),f=pick(DEFAULT_FORMS);const d=new Date();d.setDate(d.getDate()-Math.floor(rnd()*60)-1);d.setHours(9,10+i);
+  const s={id:'SF-'+(1001+i),formId:f.id,formName:f.name,campus:p.campus,dept:p.dept,by:{email:p.email,name:p.name},at:d.toISOString(),ans:{},files:[],summary:pick(texts[f.id]),step:0,hist:[]};
+  if(f.id==='student_incident')s.ans={severity:pick(['Low','Medium','High']),location:'Science lab S12',what_happened:s.summary};
+  s.route=routeDemo(f,s.ans,p);
+  s.hist.push({at:s.at,by:p.email,name:p.name,what:'Submitted'},{at:s.at,by:'system',name:'System',what:'Sent to '+s.route[0].name+' for approval'});
+  const r=i<5?'Pending':pick(['Approved','Approved','Approved','Rejected','Pending','Info']);
+  const a=new Date(d);a.setHours(15);
+  if(r==='Pending'||r==='Info'){s.status=r;if(r==='Info')s.hist.push({at:a.toISOString(),by:s.route[0].email,name:s.route[0].name,what:'Asked for more information',note:'Please add the names of any witnesses.'})}
+  else{s.status=r;s.route.forEach((x,j)=>{x.status=r==='Approved'?'approved':j===0?'rejected':'waiting'});s.step=r==='Approved'?s.route.length:0;
+   s.hist.push({at:a.toISOString(),by:s.route[0].email,name:s.route[0].name,what:r,note:r==='Rejected'?'This duplicates an earlier report.':''})}
+  out.push(s)}
+ return out.sort((a,b)=>b.at.localeCompare(a.at))}
+function routeDemo(f,ans,p){
+ const out=[];for(const stp of f.steps){if(stp.if&&stp.if.k&&String(ans[stp.if.k]??'')!==String(stp.if.v))continue;
+  let x=null;if(stp.type==='manager')x=person(p.mgr);else if(stp.type==='manager2')x=person(person(p.mgr)?.mgr);
+  else if(stp.type==='role'){const r=DEMO_CFG.roles.filter(y=>y.role===stp.role);const y=r.find(z=>z.campus===p.campus)||r.find(z=>z.campus==='All');x=y&&{email:y.email,name:y.name}}
+  else if(stp.type==='person')x={email:lc(stp.email),name:stp.email};
+  if(x&&!(out.length&&out[out.length-1].email===x.email))out.push({label:stepLabel(stp),email:x.email,name:x.name,status:'waiting'})}
+ return out}
+function saveDemo(){if(!S.demo)return;try{localStorage.setItem('sf_demo',JSON.stringify({subs:S.subs,forms:S.forms,cfg:S.cfg}))}catch(e){}}
+
+/* ---------- store: one API whether we're on Microsoft 365 or in the preview ---------- */
+const local=(arr,o)=>{const i=S[arr].findIndex(x=>x.id===o.id);if(i<0)S[arr].unshift(clone(o));else S[arr][i]=clone(o)};
+const store={
+ async saveSub(s){if(MS)await putItem('subs',s);local('subs',s);saveDemo()},
+ async freshSub(id){if(MS){const s=await getItem('subs',id);if(s)local('subs',s);return s}return S.subs.find(x=>x.id===id)},
+ async saveForm(f){if(MS)await putItem('forms',f);local('forms',f);saveDemo()},
+ async delForm(id){if(MS)await delItem('forms',id);S.forms=S.forms.filter(f=>f.id!==id);saveDemo()},
+ async saveCfg(c){if(MS)await putItem('settings',{...c,id:'main'});S.cfg=clone(c);saveDemo()},
+ async manager(email){
+  if(!MS){const p=person(email);const m=p&&person(p.mgr);return m?{email:m.email,name:m.name}:null}
+  try{const j=await gx('GET',(email===S.me.email?'/me':'/users/'+encodeURIComponent(email))+'/manager?$select=displayName,mail,userPrincipalName');return {email:lc(j.mail||j.userPrincipalName),name:j.displayName}}
+  catch(e){if(e.status===404)return null;throw e}},
+ async name(email){
+  const r=S.cfg.roles.find(x=>lc(x.email)===email&&x.name&&x.name!==x.email);if(r)return r.name;
+  if(!MS)return person(email)?.name||email;
+  try{const j=await gx('GET','/users/'+encodeURIComponent(email)+'?$select=displayName');return j.displayName||email}catch(e){return email}},
+ async upload(ref,file){
+  if(!MS)return {name:file.name,url:''};
+  if(file.size>4*1024*1024)throw new Error(file.name+' is over 4 MB. Please attach a smaller file.');
+  const safe=file.name.replace(/[^\w.\- ]+/g,'_');
+  const j=await gx('PUT',`/sites/${MS.siteId}/drive/root:/StaffFormAttachments/${encodeURIComponent(ref)}/${encodeURIComponent(safe)}:/content`,file,{raw:true});
+  return {name:file.name,url:j.webUrl}},
+ async mail(to,subject,html){
+  if(!to)return;
+  if(!MS){toast(`Preview: an email would go to ${to} — “${subject}”`);return}
+  if(CONF.sendEmail===false)return;
+  try{await gx('POST','/me/sendMail',{message:{subject,body:{contentType:'HTML',content:html},toRecipients:[{emailAddress:{address:to}}]},saveToSentItems:false})}
+  catch(e){toast('Saved, but the notification email couldn’t be sent: '+e.message,8000)}}
+};
+
+/* ---------- workflow ---------- */
+function stepLabel(stp){return stp.label||(stp.type==='manager'?'Line manager':stp.type==='manager2'?'Line manager’s manager':stp.type==='role'?stp.role:stp.email)}
+async function resolveRoute(f,ans,campus){
+ const out=[];let mgr;
+ for(const stp of f.steps||[]){
+  if(stp.if&&stp.if.k&&String(ans[stp.if.k]??'')!==String(stp.if.v))continue;
+  let p=null;
+  if(stp.type==='manager'||stp.type==='manager2'){if(mgr===undefined)mgr=await store.manager(S.me.email);p=mgr;if(stp.type==='manager2')p=mgr?await store.manager(mgr.email):null}
+  else if(stp.type==='role')p=roleHolder(stp.role,campus);
+  else if(stp.type==='person'&&stp.email)p={email:lc(stp.email),name:stp.email};
+  const label=stepLabel(stp);
+  if(!p){p=roleHolder('Fallback approver',campus)||roleHolder('Admin',campus);if(p)p={...p,fallback:label}}
+  if(!p)continue;
+  if(out.length&&out[out.length-1].email===p.email)continue;
+  out.push({label:p.fallback?label+' (not found — sent to fallback)':label,email:p.email,name:p.name,status:'waiting'})}
+ return out}
+const appLink=id=>location.origin+location.pathname+'#sub='+encodeURIComponent(id);
+const mailBody=(s,line)=>`<p>${h(line)}</p><p><b>${h(s.formName)} ${h(s.id)}</b><br>${h(s.summary||'')}<br>Submitted by ${h(s.by.name)}, ${h(s.campus)}</p><p><a href="${h(appLink(s.id))}">Open it in Staff Forms</a></p>`;
+async function notifyCurrent(s){const c=cur(s);if(c)await store.mail(c.email,`Approval needed: ${s.formName} ${s.id}`,mailBody(s,`${s.by.name} has submitted a form that needs your approval.`))}
+async function act(id,action,note){
+ const s=await store.freshSub(id);if(!s)throw new Error('That form wasn’t found. It may have been deleted.');
+ const me=S.me,now=new Date().toISOString(),c=cur(s);
+ const mustBeApprover=['approve','reject','info'].includes(action);
+ if(mustBeApprover&&!(s.status==='Pending'&&c&&c.email===me.email))throw new Error('Someone else has already acted on this form. It has been refreshed.');
+ if(action==='approve'){c.status='approved';s.hist.push({at:now,by:me.email,name:me.name,what:'Approved'+(s.route.length>1?` (${c.label})`:''),note});s.step++;
+  if(s.step<s.route.length){s.hist.push({at:now,by:'system',name:'System',what:'Sent to '+cur(s).name+' for the next approval'});await store.saveSub(s);await notifyCurrent(s)}
+  else{s.status='Approved';s.hist.push({at:now,by:'system',name:'System',what:'Fully approved and stored'});await store.saveSub(s);await store.mail(s.by.email,`Approved: ${s.formName} ${s.id}`,mailBody(s,'Your form has been approved.'))}}
+ else if(action==='reject'){c.status='rejected';s.status='Rejected';s.hist.push({at:now,by:me.email,name:me.name,what:'Rejected',note});await store.saveSub(s);await store.mail(s.by.email,`Not approved: ${s.formName} ${s.id}`,mailBody(s,`${me.name} did not approve your form: ${note}`))}
+ else if(action==='info'){s.status='Info';s.hist.push({at:now,by:me.email,name:me.name,what:'Asked for more information',note});await store.saveSub(s);await store.mail(s.by.email,`More information needed: ${s.formName} ${s.id}`,mailBody(s,`${me.name} asked: ${note}`))}
+ else if(action==='respond'){if(s.by.email!==me.email||s.status!=='Info')throw new Error('This form is no longer waiting for your reply.');s.status='Pending';s.hist.push({at:now,by:me.email,name:me.name,what:'Replied',note});await store.saveSub(s);await notifyCurrent(s)}
+ else if(action==='withdraw'){if(s.by.email!==me.email||!['Pending','Info'].includes(s.status))throw new Error('This form can no longer be withdrawn.');s.status='Withdrawn';s.hist.push({at:now,by:me.email,name:me.name,what:'Withdrawn',note});await store.saveSub(s)}
+ else if(action==='comment'){s.hist.push({at:now,by:me.email,name:me.name,what:'Comment',note});await store.saveSub(s)}
+ else if(action==='reassign'){if(!isAdmin()||!c||!['Pending','Info'].includes(s.status))throw new Error('Only an administrator can reassign a form that’s still open.');
+  const to=lc(note.email);c.email=to;c.name=await store.name(to);s.hist.push({at:now,by:me.email,name:me.name,what:'Reassigned to '+c.name,note:note.why});await store.saveSub(s);await notifyCurrent(s)}
+ return s}
+
+/* ---------- navigation ---------- */
+function navItems(){
+ const n=[['new','New form'],['mine','My forms'],['approve','To approve',toApprove().length]];
+ if(canDash())n.push(['dash','Dashboard']);
+ if(isAdmin())n.push(['forms','Forms & workflows'],['settings','People & settings']);
+ return n}
+function go(v,extra){S.view=v;Object.assign(S,extra||{});render();window.scrollTo(0,0)}
+function whoLine(){
+ if(!S.me){$('#who').textContent='';return}
+ if(S.demo){$('#who').innerHTML=`Preview with sample data · viewing as <select id="persona" aria-label="View as">${DEMO_PEOPLE.map(p=>`<option value="${h(p.email)}" ${p.email===S.me.email?'selected':''}>${h(p.name)} — ${h(p.title)}</option>`).join('')}</select> <button id="reset">Reset sample data</button>`;
+  $('#persona').onchange=e=>{setMe(person(e.target.value));go(S.view==='forms'||S.view==='settings'||S.view==='dash'?'new':S.view)};
+  $('#reset').onclick=()=>{try{localStorage.removeItem('sf_demo')}catch(e){}location.reload()};return}
+ $('#who').innerHTML=`Signed in as ${h(S.me.name)}${S.me.campus?' · '+h(S.me.campus):''} <button id="so">Sign out</button>`;
+ $('#so').onclick=()=>MS.pca.logoutRedirect({account:MS.account})}
+function render(){
+ whoLine();
+ const items=S.me&&S.loaded?navItems():[];
+ if(!items.some(i=>i[0]===S.view)&&S.view!=='fill'&&S.view!=='edit')S.view='new';
+ const navv=S.view==='fill'?'new':S.view==='edit'?'forms':S.view;
+ $('#nav').innerHTML=items.map(([k,l,b])=>`<a href="#${k}" data-nav="${k}" ${k===navv?'aria-current="page"':''}>${h(l)}${b?`<span class="badge">${b}</span>`:''}</a>`).join('');
+ if(!S.loaded)return;
+ const V={new:vNew,fill:vFill,mine:vMine,approve:vApprove,dash:vDash,forms:vForms,edit:vEdit,settings:vSettings}[S.view];
+ $('#main').innerHTML=V();
+ after()}
+$('#nav').addEventListener('click',e=>{const a=e.target.closest('[data-nav]');if(!a)return;e.preventDefault();go(a.dataset.nav,{sel:null})});
+
+/* ---------- views ---------- */
+function vNew(){
+ const f=S.forms.filter(x=>x.active);
+ return `<h1>Start a form</h1><p class="mute" style="max-width:66ch">Choose a form. When you submit, it goes to the right person for approval and you can follow it under <b>My forms</b>.</p>
+ <div class="picks">${f.map(x=>`<button class="pick" data-fill="${h(x.id)}"><h3>${h(x.name)}</h3><p>${h(x.desc||'')}</p></button>`).join('')||'<p class="mute">No forms are available yet. An administrator can add them under Forms & workflows.</p>'}</div>`}
+function fieldInput(fd,val){
+ const id='f_'+fd.k,rq=fd.req?'required':'';
+ const lab=`<span class="${fd.req?'req':''}">${h(fd.l)}</span>`;
+ if(fd.t==='textarea')return `<label class="full">${lab}<textarea id="${id}" ${rq}>${h(val||'')}</textarea></label>`;
+ if(fd.t==='select')return `<label>${lab}<select id="${id}" ${rq}><option value="">Choose…</option>${(fd.o||[]).map(o=>`<option ${o===val?'selected':''}>${h(o)}</option>`).join('')}</select></label>`;
+ if(fd.t==='yesno')return `<label>${lab}<select id="${id}" ${rq}><option value="">Choose…</option><option ${val==='Yes'?'selected':''}>Yes</option><option ${val==='No'?'selected':''}>No</option></select></label>`;
+ if(fd.t==='file')return `<label>${lab}<input id="${id}" type="file" ${rq}></label>`;
+ const ty={date:'date',datetime:'datetime-local',number:'number'}[fd.t]||'text';
+ return `<label>${lab}<input id="${id}" type="${ty}" ${ty==='number'?'step="any"':''} value="${h(val||'')}" ${rq}></label>`}
+function vFill(){
+ const f=S.forms.find(x=>x.id===S.formId);if(!f)return '<p>That form isn’t available.</p>';
+ const camps=S.cfg.campuses||[];
+ return `<a href="#new" data-nav="new" class="mute">← All forms</a><h1 style="margin-top:10px">${h(f.name)}</h1><p class="mute" style="max-width:66ch">${h(f.desc||'')}</p>
+ <form id="fillform" class="grid2" novalidate><div>
+  <div class="row"><label><span class="req">Campus</span><select id="f__campus" required>${camps.map(c=>`<option ${c===S.me.campus?'selected':''}>${h(c)}</option>`).join('')}${S.me.campus&&!camps.includes(S.me.campus)?`<option selected>${h(S.me.campus)}</option>`:''}</select></label>
+  <label>Department<input id="f__dept" value="${h(S.me.dept||'')}"></label></div>
+  <div class="row">${f.fields.map(fd=>fieldInput(fd,'')).join('')}</div>
+  <p class="bad" id="ferr" role="alert"></p>
+  <div class="btns"><button class="btn primary" type="submit" id="fsub">Submit</button><button class="btn" type="button" data-nav="new">Cancel</button></div></div>
+  <aside class="card"><h3>Who approves this</h3><ol style="padding-left:20px;margin:0">${f.steps.length?f.steps.map(x=>`<li>${h(stepLabel(x))}${x.if&&x.if.k?` <span class="note">— only when “${h((f.fields.find(q=>q.k===x.if.k)||{}).l||x.if.k)}” is ${h(x.if.v)}</span>`:''}</li>`).join(''):'<li>No approval needed — it’s recorded straight away.</li>'}</ol>
+  <p class="note">Line managers come from your Microsoft profile. If yours is missing or wrong, ask ICT to update it.</p></aside>
+ </form>`}
+function subTable(list,cols){
+ if(!list.length)return '<p class="mute">Nothing here yet.</p>';
+ const C={id:['Ref',s=>h(s.id),'nw'],form:['Form',s=>h(s.formName)],summary:['Summary',s=>h(s.summary||'')],by:['Submitted by',s=>h(s.by.name)],campus:['Campus',s=>h(s.campus)],dept:['Department',s=>h(s.dept||'')],
+  date:['Submitted',s=>fdate(s.at),'nw'],with:['With',s=>s.status==='Pending'||s.status==='Info'?h(s.status==='Info'?s.by.name:cur(s)?.name||''):'' ],status:['Status',s=>st(s.status)+(s.status==='Pending'&&daysSince(lastMove(s))>(S.cfg.overdueDays||3)?' <span class="note bad">overdue</span>':'')]};
+ return `<div class="scroll"><table class="stack"><thead><tr>${cols.map(c=>`<th>${C[c][0]}</th>`).join('')}</tr></thead><tbody>${list.map(s=>`<tr tabindex="0" data-open="${h(s.id)}" class="${s.id===S.sel?'sel':''}">${cols.map(c=>`<td class="${C[c][2]||''}">${C[c][1](s)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`}
+const lastMove=s=>{const x=[...(s.hist||[])].reverse().find(y=>y.by==='system'||y.what==='Replied'||y.what==='Submitted');return x?x.at:s.at};
+function detail(s,mode){
+ const f=S.forms.find(x=>x.id===s.formId),fields=f?f.fields:Object.keys(s.ans||{}).map(k=>({k,l:k}));
+ const c=cur(s);
+ const answers=fields.filter(fd=>fd.t!=='file'&&s.ans&&s.ans[fd.k]!==undefined&&s.ans[fd.k]!=='').map(fd=>`<dt>${h(fd.l)}</dt><dd>${h(fd.t==='datetime'?ftime(s.ans[fd.k]):fd.t==='date'?fdate(s.ans[fd.k]):s.ans[fd.k])}</dd>`).join('');
+ const files=(s.files||[]).map(x=>x.url?`<a href="${h(x.url)}" target="_blank" rel="noopener">${h(x.name)}</a>`:h(x.name)).join(', ');
+ let actions='';
+ if(mode==='approve'&&s.status==='Pending'&&c&&c.email===S.me.email)actions=`<label>Comment <span class="note">(required to reject or ask a question)</span><textarea id="anote"></textarea></label>
+  <div class="btns"><button class="btn primary" data-act="approve">Approve</button><button class="btn" data-act="info">Ask for more information</button><button class="btn danger" data-act="reject">Reject</button></div>`;
+ else if(s.by.email===S.me.email&&s.status==='Info')actions=`<label>Your reply<textarea id="anote"></textarea></label><div class="btns"><button class="btn primary" data-act="respond">Send reply</button><button class="btn" data-act="withdraw">Withdraw form</button></div>`;
+ else if(s.by.email===S.me.email&&s.status==='Pending')actions=`<div class="btns"><button class="btn" data-act="withdraw">Withdraw form</button></div>`;
+ if(mode==='dash'&&isAdmin()&&['Pending','Info'].includes(s.status))actions+=`<details style="margin-top:14px"><summary>Reassign this approval</summary><div class="row" style="margin-top:10px"><label>New approver’s email<input id="rs_email" type="email"></label><label>Reason<input id="rs_why" placeholder="e.g. on leave"></label></div><button class="btn sm" data-act="reassign">Reassign</button></details>`;
+ if(mode!=='mine'||s.status==='Approved')actions+=`<details style="margin-top:14px"><summary>Add a comment</summary><label style="margin-top:8px">Comment<textarea id="cnote"></textarea></label><button class="btn sm" data-act="comment">Add comment</button></details>`;
+ return `<h2>${h(s.formName)} · ${h(s.id)}</h2><p>${st(s.status)}</p>
+ <div class="route" aria-label="Approval route"><span class="done">Submitted</span>${(s.route||[]).map((r,i)=>`→<span class="${r.status==='approved'?'done':i===s.step&&['Pending','Info'].includes(s.status)?'now':''}">${h(r.label)}: ${h(r.name)}</span>`).join('')}</div>
+ <dl class="kv"><dt>Submitted by</dt><dd>${h(s.by.name)} (${h(s.by.email)})</dd><dt>Submitted</dt><dd>${ftime(s.at)}</dd><dt>Campus</dt><dd>${h(s.campus)}</dd>${s.dept?`<dt>Department</dt><dd>${h(s.dept)}</dd>`:''}${answers}${files?`<dt>Attachments</dt><dd>${files}</dd>`:''}</dl>
+ ${actions}
+ <h3 style="margin-top:22px">History</h3><ul class="tl">${(s.hist||[]).map(x=>`<li><small>${ftime(x.at)} · ${h(x.name)}</small>${h(x.what)}${x.note?`<br><i>“${h(x.note)}”</i>`:''}</li>`).join('')}</ul>`}
+function vMine(){
+ const L=mine(),s=L.find(x=>x.id===S.sel);
+ return `<h1>My forms</h1><div class="grid2"><div>${subTable(L,['id','form','date','with','status'])}</div><div class="card">${s?detail(s,'mine'):'<p class="mute">Select a form to see where it’s up to.</p>'}</div></div>`}
+function vApprove(){
+ const L=toApprove(),D=decided(),s=S.subs.find(x=>x.id===S.sel&&(L.includes(x)||D.includes(x)));
+ return `<h1>To approve</h1><div class="grid2"><div><h3>Waiting for you (${L.length})</h3>${subTable(L,['id','form','by','date','status'])}
+ <h3 style="margin-top:28px">You’ve dealt with</h3>${subTable(D.slice(0,50),['id','form','by','date','status'])}</div>
+ <div class="card">${s?detail(s,'approve'):'<p class="mute">Select a form to review it.</p>'}</div></div>`}
+function filteredDash(){const F=S.F;return visibleInDash().filter(s=>(!F.campus||s.campus===F.campus)&&(!F.dept||s.dept===F.dept)&&(!F.form||s.formName===F.form)&&(!F.status||s.status===F.status)&&(!F.from||s.at.slice(0,10)>=F.from)&&(!F.to||s.at.slice(0,10)<=F.to)&&(!F.q||[s.id,s.summary,s.by.name,s.by.email,cur(s)?.name].join(' ').toLowerCase().includes(F.q.toLowerCase())))}
+function bars(pairs){const mx=Math.max(1,...pairs.map(p=>p[1]));return pairs.length?pairs.map(([k,n])=>`<div class="hb"><span>${h(k)}</span><i style="width:${n/mx*100}%"></i><span>${n}</span></div>`).join(''):'<p class="mute">None</p>'}
+const countBy=(L,fn)=>{const m={};L.forEach(s=>{const k=fn(s);if(k)m[k]=(m[k]||0)+1});return Object.entries(m).sort((a,b)=>b[1]-a[1])};
+function vDash(){
+ const all=visibleInDash(),L=filteredDash(),F=S.F,od=S.cfg.overdueDays||3;
+ const uniq=fn=>[...new Set(all.map(fn).filter(Boolean))].sort();
+ const sel=(k,vals,lab,map)=>`<label>${lab}<select data-f="${k}"><option value="">All</option>${vals.map(v=>`<option value="${h(v)}" ${F[k]===v?'selected':''}>${h(map?map[v]||v:v)}</option>`).join('')}</select></label>`;
+ const open=L.filter(s=>s.status==='Pending'||s.status==='Info');const s=L.find(x=>x.id===S.sel);
+ const scope=isAdmin()?'All campuses':'Campus: '+leaderCampuses().join(', ');
+ return `<h1>Dashboard</h1><p class="mute">${h(scope)} · ${all.length} forms on record</p>
+ <div class="stats"><div><b>${L.length}</b><span>Shown</span></div><div><b>${L.filter(x=>x.status==='Pending').length}</b><span>Waiting for approval</span></div><div><b>${open.filter(x=>x.status==='Pending'&&daysSince(lastMove(x))>od).length}</b><span>Waiting over ${od} days</span></div><div><b>${L.filter(x=>x.status==='Info').length}</b><span>Waiting on submitter</span></div><div><b>${L.filter(x=>x.status==='Approved').length}</b><span>Approved</span></div><div><b>${L.filter(x=>x.status==='Rejected').length}</b><span>Rejected</span></div></div>
+ <div class="filters">${sel('campus',uniq(x=>x.campus),'Campus')}${sel('dept',uniq(x=>x.dept),'Department')}${sel('form',uniq(x=>x.formName),'Form')}${sel('status',Object.keys(STL),'Status',STL)}
+  <label>From<input type="date" data-f="from" value="${h(F.from)}"></label><label>To<input type="date" data-f="to" value="${h(F.to)}"></label><label>Search<input data-f="q" value="${h(F.q)}" placeholder="Ref, name or text"></label></div>
+ <div class="btns" style="margin:0 0 18px"><button class="btn sm" id="csv">Download CSV</button><button class="btn sm" id="clearf">Clear filters</button></div>
+ ${s?`<div class="card" id="dsel"><div class="btns" style="justify-content:flex-end;margin:0"><button class="btn sm" id="dclose">Close</button></div>${detail(s,'dash')}</div>`:''}
+ ${subTable(L,['id','form','summary','campus','by','date','with','status'])}
+ <div class="cols3"><div class="card"><h3>Waiting on each approver</h3>${bars(countBy(open.filter(x=>x.status==='Pending'),x=>cur(x)?.name))}</div>
+  <div class="card"><h3>By form</h3>${bars(countBy(L,x=>x.formName))}</div>
+  <div class="card"><h3>By campus</h3>${bars(countBy(L,x=>x.campus))}</div></div>`}
+function csv(){const q=v=>`"${String(v??'').replace(/"/g,'""')}"`;
+ return ['Ref,Form,Campus,Department,Submitted by,Submitter email,Submitted,Status,With,Summary,Last action',...filteredDash().map(s=>{const l=(s.hist||[]).slice(-1)[0]||{};return [s.id,s.formName,s.campus,s.dept,s.by.name,s.by.email,s.at,STL[s.status]||s.status,['Pending','Info'].includes(s.status)?(s.status==='Info'?s.by.name:cur(s)?.name):'',s.summary,`${l.what||''} by ${l.name||''} ${l.at||''}`].map(q).join(',')})].join('\r\n')}
+function vForms(){
+ return `<h1>Forms &amp; workflows</h1><p class="mute" style="max-width:66ch">Each form has its own fields and its own approval route. Changes apply to new submissions; forms already submitted keep the route they started with.</p>
+ <div class="btns" style="margin-bottom:18px"><button class="btn primary" id="newform">New form</button></div>
+ <div class="scroll"><table class="stack"><thead><tr><th>Form</th><th>Approval route</th><th>Fields</th><th>Status</th><th>Submissions</th></tr></thead><tbody>
+ ${S.forms.map(f=>`<tr tabindex="0" data-editform="${h(f.id)}" style="cursor:pointer"><td><b>${h(f.name)}</b></td><td>${f.steps.map(x=>h(stepLabel(x))+(x.if&&x.if.k?' <span class="note">(if '+h(x.if.k)+' = '+h(x.if.v)+')</span>':'')).join(' → ')||'<span class="mute">No approval</span>'}</td><td>${f.fields.length}</td><td>${f.active?'Live':'<span class="mute">Hidden</span>'}</td><td>${S.subs.filter(s=>s.formId===f.id).length}</td></tr>`).join('')}
+ </tbody></table></div>`}
+function vEdit(){
+ const f=S.editing;const roles=[...new Set([...ROLE_SUGGEST,...S.cfg.roles.map(r=>r.role)])];
+ const fieldOpts=sel=>`<option value="">Always</option>${f.fields.filter(x=>['select','yesno'].includes(x.t)).map(x=>`<option value="${h(x.k)}" ${x.k===sel?'selected':''}>Only if ${h(x.l)}</option>`).join('')}`;
+ return `<a href="#forms" data-nav="forms" class="mute">← All forms</a><h1 style="margin-top:10px">${S.forms.some(x=>x.id===f.id)?'Edit form':'New form'}</h1>
+ <div class="row"><label><span class="req">Form name</span><input data-e="name" value="${h(f.name)}"></label><label>Short description<input data-e="desc" value="${h(f.desc||'')}"></label></div>
+ <div class="row"><label>Show as the summary in lists<select data-e="summary">${f.fields.filter(x=>x.t!=='file').map(x=>`<option value="${h(x.k)}" ${x.k===f.summary?'selected':''}>${h(x.l)}</option>`).join('')}</select></label>
+ <label class="chk" style="display:flex;gap:8px;align-items:center;margin-top:24px"><input type="checkbox" data-e="active" ${f.active?'checked':''}> Live (staff can see and submit it)</label></div>
+ <div class="card"><h2>Fields</h2>${f.fields.map((x,i)=>`<div class="ed"><label>Question<input data-fi="${i}" data-p="l" value="${h(x.l)}"></label>
+  <label>Type<select data-fi="${i}" data-p="t">${Object.entries(FIELD_TYPES).map(([k,v])=>`<option value="${k}" ${k===x.t?'selected':''}>${v}</option>`).join('')}</select></label>
+  <label class="chk"><input type="checkbox" data-fi="${i}" data-p="req" ${x.req?'checked':''}> Required</label>
+  <label>${x.t==='select'?'Choices (comma separated)':'&nbsp;'}<input data-fi="${i}" data-p="o" value="${h((x.o||[]).join(', '))}" ${x.t==='select'?'':'hidden'}></label>
+  <div style="display:flex;gap:4px"><button class="iconb" data-fmove="${i}" data-d="-1" aria-label="Move up">↑</button><button class="iconb" data-fmove="${i}" data-d="1" aria-label="Move down">↓</button><button class="iconb" data-fdel="${i}" aria-label="Remove field">✕</button></div></div>`).join('')}
+  <div class="btns"><button class="btn sm" id="addfield">Add field</button></div></div>
+ <div class="card"><h2>Approval route</h2><p class="note">Steps run in order. A step with a condition is skipped when the condition isn’t met. Leave the route empty for forms that are only recorded.</p>
+ ${f.steps.map((x,i)=>`<div class="ed step"><label>Step ${i+1}<select data-si="${i}" data-p="type">${Object.entries(STEP_TYPES).map(([k,v])=>`<option value="${k}" ${k===x.type?'selected':''}>${v}</option>`).join('')}</select></label>
+  <label>${x.type==='role'?'Role':x.type==='person'?'Email':'&nbsp;'}<input data-si="${i}" data-p="${x.type==='person'?'email':'role'}" value="${h(x.type==='person'?x.email||'':x.role||'')}" list="rolelist" ${x.type==='role'||x.type==='person'?'':'hidden'}></label>
+  <label>When<select data-si="${i}" data-p="ifk">${fieldOpts(x.if&&x.if.k)}</select></label>
+  <label>${x.if&&x.if.k?'is':'&nbsp;'}<select data-si="${i}" data-p="ifv" ${x.if&&x.if.k?'':'hidden'}>${(()=>{const fd=f.fields.find(q=>q.k===(x.if&&x.if.k));const o=fd?(fd.t==='yesno'?['Yes','No']:fd.o||[]):[];return o.map(v=>`<option ${x.if&&v===x.if.v?'selected':''}>${h(v)}</option>`).join('')})()}</select></label>
+  <div style="display:flex;gap:4px"><button class="iconb" data-smove="${i}" data-d="-1" aria-label="Move up">↑</button><button class="iconb" data-smove="${i}" data-d="1" aria-label="Move down">↓</button><button class="iconb" data-sdel="${i}" aria-label="Remove step">✕</button></div></div>`).join('')}
+ <datalist id="rolelist">${roles.map(r=>`<option value="${h(r)}">`).join('')}</datalist>
+ <div class="btns"><button class="btn sm" id="addstep">Add step</button></div></div>
+ <p class="bad" id="eerr" role="alert"></p>
+ <div class="btns"><button class="btn primary" id="saveform">Save form</button><button class="btn" data-nav="forms">Cancel</button>${S.forms.some(x=>x.id===f.id)?'<button class="btn danger" id="delform">Delete form</button>':''}</div>`}
+function vSettings(){
+ const c=S.cfg;
+ return `<h1>People &amp; settings</h1>
+ <div class="card"><h2>Roles</h2><p class="note" style="max-width:70ch">Line managers come from Microsoft Entra ID, so you don’t list them here. Add people who approve by role (for example Campus Principal or WHS Officer), plus Leadership (dashboard for their campus) and Admin (everything). Use campus “All” for a role that covers every campus. A <b>Fallback approver</b> gets forms when no line manager or role holder is found.</p>
+ <div class="scroll"><table class="stack"><thead><tr><th>Email</th><th>Name</th><th>Role</th><th>Campus</th><th></th></tr></thead><tbody>
+ ${c.roles.map((r,i)=>`<tr><td>${h(r.email)}</td><td>${h(r.name||'')}</td><td>${h(r.role)}</td><td>${h(r.campus||'All')}</td><td><button class="btn sm" data-rdel="${i}">Remove</button></td></tr>`).join('')}
+ </tbody></table></div>
+ <div class="row" style="margin-top:14px"><label>Email<input id="r_email" type="email"></label><label>Name<input id="r_name"></label><label>Role<input id="r_role" list="rolelist2"></label>
+ <label>Campus<select id="r_campus"><option>All</option>${c.campuses.map(x=>`<option>${h(x)}</option>`).join('')}</select></label></div>
+ <datalist id="rolelist2">${ROLE_SUGGEST.map(r=>`<option value="${h(r)}">`).join('')}</datalist><button class="btn sm" id="radd">Add role</button></div>
+ <div class="card"><h2>School settings</h2><div class="row"><label>Campuses (comma separated)<input id="s_camp" value="${h(c.campuses.join(', '))}"></label><label>Flag forms as overdue after (days)<input id="s_od" type="number" min="1" value="${h(c.overdueDays||3)}"></label></div>
+ <button class="btn primary" id="ssave">Save settings</button></div>`}
+
+/* ---------- events ---------- */
+function after(){
+ const m=$('#main');
+ m.querySelectorAll('[data-nav]').forEach(a=>a.onclick=e=>{e.preventDefault();go(a.dataset.nav,{sel:null})});
+ m.querySelectorAll('[data-fill]').forEach(b=>b.onclick=()=>go('fill',{formId:b.dataset.fill}));
+ m.querySelectorAll('tr[data-open]').forEach(r=>{const o=()=>{S.sel=r.dataset.open;render();const t=$('#dsel')||(innerWidth<900&&$('.card h2'));if(t)t.scrollIntoView({behavior:'smooth',block:'start'})};r.onclick=o;r.onkeydown=e=>{if(e.key==='Enter')o()}});
+ m.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>doAct(b));
+ const ff=$('#fillform');if(ff)ff.onsubmit=submitForm;
+ m.querySelectorAll('[data-f]').forEach(i=>i.oninput=()=>{S.F[i.dataset.f]=i.value;const k=i.dataset.f,pos=i.selectionStart;render();const n=$(`[data-f="${k}"]`);n.focus();if(k==='q')try{n.setSelectionRange(pos,pos)}catch(e){}});
+ if($('#csv'))$('#csv').onclick=()=>{const b=new Blob(['﻿'+csv()],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`staff-forms-${ymd(new Date())}.csv`;document.body.appendChild(a);a.click();a.remove();toast('CSV downloaded. It opens in Excel.')};
+ if($('#dclose'))$('#dclose').onclick=()=>{S.sel=null;render()};
+ if($('#clearf'))$('#clearf').onclick=()=>{Object.keys(S.F).forEach(k=>S.F[k]='');render()};
+ if($('#newform'))$('#newform').onclick=()=>go('edit',{editing:{id:'form_'+Date.now().toString(36),name:'',desc:'',active:true,summary:'details',fields:[{k:'details',l:'Details',t:'textarea',req:true,_new:true}],steps:[{type:'manager'}]}});
+ m.querySelectorAll('[data-editform]').forEach(r=>{const o=()=>go('edit',{editing:clone(S.forms.find(f=>f.id===r.dataset.editform))});r.onclick=o;r.onkeydown=e=>{if(e.key==='Enter')o()}});
+ if(S.view==='edit')editorEvents();
+ if(S.view==='settings')settingsEvents()}
+async function doAct(b){
+ const a=b.dataset.act,id=S.sel;let note=($('#anote')?.value||'').trim();
+ if(a==='comment')note=($('#cnote')?.value||'').trim();
+ if(a==='reassign'){const email=($('#rs_email').value||'').trim();if(!/^\S+@\S+\.\S+$/.test(email)){toast('Enter the new approver’s email address.');return}note={email,why:$('#rs_why').value.trim()}}
+ if(['reject','info','respond','comment'].includes(a)&&!note){toast(a==='respond'?'Write your reply first.':'Please add a comment first.');return}
+ $$('[data-act]').forEach(x=>x.disabled=true);
+ try{const s=await act(id,a,note);toast({approve:s.status==='Approved'?'Approved and stored.':'Approved. Sent to '+(cur(s)?.name||'the next approver')+'.',reject:'Rejected. The submitter has been told.',info:'Question sent to '+s.by.name+'.',respond:'Reply sent.',withdraw:'Form withdrawn.',comment:'Comment added.',reassign:'Reassigned to '+(cur(s)?.name||'')+'.'}[a])}
+ catch(e){toast(e.message,7000)}
+ render()}
+async function submitForm(e){
+ e.preventDefault();const f=S.forms.find(x=>x.id===S.formId);const err=$('#ferr');err.textContent='';
+ const ans={},missing=[],files=[];
+ for(const fd of f.fields){const el=$('#f_'+fd.k);if(fd.t==='file'){if(el.files[0])files.push(el.files[0]);else if(fd.req)missing.push(fd.l);continue}
+  const v=el.value.trim();if(fd.req&&!v)missing.push(fd.l);if(v)ans[fd.k]=v}
+ const campus=$('#f__campus').value,dept=$('#f__dept').value.trim();
+ if(!campus)missing.unshift('Campus');
+ if(missing.length){err.textContent='Please fill in: '+missing.join(', ')+'.';return}
+ const btn=$('#fsub');btn.disabled=true;btn.textContent='Submitting…';
+ try{
+  const now=new Date(),id='SF-'+now.getFullYear().toString().slice(2)+pad(now.getMonth()+1)+pad(now.getDate())+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
+  const route=await resolveRoute(f,ans,campus);
+  const up=[];for(const x of files)up.push(await store.upload(id,x));
+  const s={id,formId:f.id,formName:f.name,campus,dept,by:{email:S.me.email,name:S.me.name},at:now.toISOString(),ans,files:up,summary:String(ans[f.summary]||Object.values(ans)[0]||'').slice(0,140),route,step:0,status:route.length?'Pending':'Approved',hist:[{at:now.toISOString(),by:S.me.email,name:S.me.name,what:'Submitted'}]};
+  s.hist.push({at:now.toISOString(),by:'system',name:'System',what:route.length?`Sent to ${route[0].name} (${route[0].label}) for approval`:'No approval needed — recorded'});
+  await store.saveSub(s);await notifyCurrent(s);
+  toast(route.length?`Submitted ${id}. ${route[0].name} has been asked to approve it.`:`Submitted ${id}.`,6000);
+  go('mine',{sel:id})}
+ catch(ex){btn.disabled=false;btn.textContent='Submit';err.textContent='Couldn’t submit: '+ex.message}}
+function editorEvents(){
+ const f=S.editing,m=$('#main');
+ const keep=()=>{f.name=$('[data-e=name]').value;f.desc=$('[data-e=desc]').value;f.summary=$('[data-e=summary]')?.value||f.summary;f.active=$('[data-e=active]').checked;
+  m.querySelectorAll('[data-fi]').forEach(i=>{const x=f.fields[+i.dataset.fi],p=i.dataset.p;if(p==='req')x.req=i.checked;else if(p==='o')x.o=i.value.split(',').map(s=>s.trim()).filter(Boolean);else x[p]=i.value});
+  f.fields.forEach(x=>{if(!x._new||!x.l.trim())return;let k=slug(x.l),n=2;while(f.fields.some(y=>y!==x&&y.k===k))k=slug(x.l)+'_'+n++;if(k!==x.k){f.steps.forEach(st=>{if(st.if&&st.if.k===x.k&&x.k)st.if.k=k});if(f.summary===x.k)f.summary=k;x.k=k}});
+  m.querySelectorAll('[data-si]').forEach(i=>{const x=f.steps[+i.dataset.si],p=i.dataset.p;if(p==='ifk'){x.if=i.value?{k:i.value,v:(x.if&&x.if.k===i.value)?x.if.v:''}:null}else if(p==='ifv'){if(x.if)x.if.v=i.value}else x[p]=i.value})};
+ m.querySelectorAll('[data-fi][data-p=t],[data-si][data-p=type],[data-si][data-p=ifk]').forEach(i=>i.onchange=()=>{keep();f.steps.forEach(x=>{if(x.if&&x.if.k){const fd=f.fields.find(q=>q.k===x.if.k);const o=fd?(fd.t==='yesno'?['Yes','No']:fd.o||[]):[];if(!o.includes(x.if.v))x.if.v=o[0]||''}});render()});
+ $('#addfield').onclick=()=>{keep();f.fields.push({k:'',l:'',t:'text',_new:true});render()};
+ $('#addstep').onclick=()=>{keep();f.steps.push({type:'manager'});render()};
+ m.querySelectorAll('[data-fdel]').forEach(b=>b.onclick=()=>{keep();f.fields.splice(+b.dataset.fdel,1);render()});
+ m.querySelectorAll('[data-sdel]').forEach(b=>b.onclick=()=>{keep();f.steps.splice(+b.dataset.sdel,1);render()});
+ const mv=(arr,i,d)=>{const j=i+d;if(j<0||j>=arr.length)return;[arr[i],arr[j]]=[arr[j],arr[i]]};
+ m.querySelectorAll('[data-fmove]').forEach(b=>b.onclick=()=>{keep();mv(f.fields,+b.dataset.fmove,+b.dataset.d);render()});
+ m.querySelectorAll('[data-smove]').forEach(b=>b.onclick=()=>{keep();mv(f.steps,+b.dataset.smove,+b.dataset.d);render()});
+ $('#saveform').onclick=async()=>{keep();const e=$('#eerr');
+  f.fields=f.fields.filter(x=>x.l.trim());const used=new Set();
+  f.fields.forEach(x=>{if(!x.k){let k=slug(x.l),n=2;while(used.has(k)||f.fields.some(y=>y!==x&&y.k===k))k=slug(x.l)+'_'+n++;x.k=k}used.add(x.k);delete x._new;if(x.t!=='select')delete x.o});
+  f.steps=f.steps.filter(x=>x.type==='manager'||x.type==='manager2'||(x.type==='role'&&x.role)||(x.type==='person'&&x.email));
+  f.steps.forEach(x=>{if(x.type!=='role')delete x.role;if(x.type!=='person')delete x.email;if(x.if&&(!x.if.k||!x.if.v))delete x.if});
+  if(!f.name.trim()){e.textContent='Give the form a name.';return}
+  if(!f.fields.length){e.textContent='Add at least one field.';return}
+  if(f.fields.some(x=>x.t==='select'&&!(x.o||[]).length)){e.textContent='Each Choice field needs at least one choice.';return}
+  if(!f.fields.some(x=>x.k===f.summary))f.summary=(f.fields.find(x=>x.t!=='file')||{}).k;
+  try{await store.saveForm(clone(f));toast('Form saved.');go('forms')}catch(ex){e.textContent='Couldn’t save: '+ex.message}};
+ if($('#delform'))$('#delform').onclick=async()=>{
+  const n=S.subs.filter(s=>s.formId===f.id).length;
+  if(n){toast(`This form has ${n} submissions, so it can’t be deleted. Untick “Live” to hide it instead.`,7000);return}
+  try{await store.delForm(f.id);toast('Form deleted.');go('forms')}catch(ex){toast(ex.message)}}}
+function settingsEvents(){
+ const c=clone(S.cfg);
+ const save=async(msg)=>{try{await store.saveCfg(c);toast(msg);render()}catch(e){toast('Couldn’t save: '+e.message,7000)}};
+ $$('[data-rdel]').forEach(b=>b.onclick=()=>{const r=c.roles[+b.dataset.rdel];
+  if(r.role==='Admin'&&c.roles.filter(x=>x.role==='Admin').length===1){toast('Keep at least one Admin.');return}
+  c.roles.splice(+b.dataset.rdel,1);save('Role removed.')});
+ $('#radd').onclick=()=>{const email=lc($('#r_email').value),role=$('#r_role').value.trim();
+  if(!/^\S+@\S+\.\S+$/.test(email)||!role){toast('Enter an email address and a role.');return}
+  c.roles.push({email,name:$('#r_name').value.trim()||email,role,campus:$('#r_campus').value});save('Role added.')};
+ $('#ssave').onclick=()=>{c.campuses=$('#s_camp').value.split(',').map(s=>s.trim()).filter(Boolean);c.overdueDays=Math.max(1,+$('#s_od').value||3);
+  if(!c.campuses.length){toast('Add at least one campus.');return}save('Settings saved.')}}
+
+/* ---------- start-up ---------- */
+function setMe(p){S.me={email:lc(p.email),name:p.name,campus:p.campus||'',dept:p.dept||''}}
+function openFromHash(){const m=location.hash.match(/^#sub=(.+)$/);if(!m)return;const id=decodeURIComponent(m[1]);const s=S.subs.find(x=>x.id===id);if(!s)return;
+ S.sel=id;S.view=(s.status==='Pending'&&cur(s)?.email===S.me.email)?'approve':s.by.email===S.me.email?'mine':canDash()?'dash':'approve';history.replaceState(null,'',location.pathname)}
+function demo(){
+ S.demo=true;let d=null;try{d=JSON.parse(localStorage.getItem('sf_demo')||'null')}catch(e){}
+ S.subs=d?d.subs:demoData();S.forms=d?d.forms:clone(DEFAULT_FORMS);S.cfg=d?d.cfg:clone(DEMO_CFG);
+ setMe(DEMO_PEOPLE[0]);S.loaded=true;
+ $('#banner').innerHTML='<div class="wrap"><p><b>Preview.</b> This is sample data in your browser only, and no emails are sent. Use “viewing as” to switch between a teacher, a head of department, a principal and the ICT administrator. Fill in config.js to connect it to Microsoft 365.</p></div>';
+ render()}
+function msPage(html){$('#nav').innerHTML='';$('#main').innerHTML=`<div style="max-width:70ch">${html}</div>`}
+function showMsSignIn(){msPage(`<h1>Sign in</h1><p>Use your school Microsoft account.</p><button class="btn primary" id="mslogin">Sign in with Microsoft</button>`);$('#mslogin').onclick=()=>MS.pca.loginRedirect({scopes:SCOPES,prompt:'select_account'})}
+function showSetup(){
+ msPage(`<h1>First-time setup</h1><p>The Staff Forms lists aren’t in the SharePoint site yet. An ICT administrator who owns that site should create them once. This adds three lists to <b>${h(CONF.siteUrl)}</b>: ${Object.values(LISTS).map(h).join(', ')}, with six starter forms. You’ll become the first Admin.</p>
+ <button class="btn primary" id="mksetup">Create the lists</button><p class="note">Staff who see this page should ask ICT to finish setting up Staff Forms.</p>`);
+ $('#mksetup').onclick=setupLists}
+async function setupLists(){
+ const b=$('#mksetup');b.disabled=true;b.textContent='Creating lists…';
+ const data={name:'Data',text:{allowMultipleLines:true,textType:'plain',linesForEditing:6}};
+ const t=(name,indexed)=>({name,text:{},...(indexed?{indexed:true}:{})});
+ const cols={subs:[data,t('Status',true),t('FormName'),t('Campus',true),t('Department'),t('SubmittedBy'),t('SubmitterEmail',true),t('ApproverEmail',true),t('SubmittedOn')],forms:[data],settings:[data]};
+ try{
+  for(const[k,n]of Object.entries(LISTS)){if(MS.lists[k])continue;
+   const j=await gx('POST',`/sites/${MS.siteId}/lists`,{displayName:n,columns:cols[k],list:{template:'genericList'}},{scopes:['Sites.Manage.All']});MS.lists[k]=j.id}
+  await sleep(1500);
+  await putItem('settings',{...clone(DEFCFG),campuses:S.me.campus?[S.me.campus]:['Main campus'],roles:[{email:S.me.email,name:S.me.name,role:'Admin',campus:'All'}],id:'main'});
+  for(const f of DEFAULT_FORMS)await putItem('forms',clone(f));
+  toast('Lists created. You’re the first Admin — add your campuses and role holders under People & settings.',8000);
+  await refreshAll(true);S.view='settings';render()}
+ catch(e){b.disabled=false;b.textContent='Create the lists';toast('Couldn’t create the lists: '+e.message+(e.status===403?' Your account needs permission to manage lists on this site.':''),9000)}}
+async function refreshAll(first){
+ const[cfgs,forms,subs]=await Promise.all([listItems('settings'),listItems('forms'),listItems('subs')]);
+ const c=cfgs.find(x=>x.id==='main');if(c){const{id,...r}=c;S.cfg={...clone(DEFCFG),...r}}
+ S.forms=forms.sort((a,b)=>a.name.localeCompare(b.name));S.subs=subs.sort((a,b)=>b.at.localeCompare(a.at));
+ if(first){S.loaded=true;$('#banner').innerHTML='';openFromHash();render()}
+ else if(!['fill','edit','settings'].includes(S.view)&&!document.activeElement?.matches('textarea,input'))render()}
+async function connect(){
+ $('#main').innerHTML='<p class="mute">Connecting to Microsoft 365…</p>';
+ const cf=CONF.campusField||'officeLocation',df=CONF.departmentField||'department';
+ const me=await gx('GET',`/me?$select=displayName,mail,userPrincipalName,${encodeURIComponent(cf)},${encodeURIComponent(df)}`);
+ setMe({email:me.mail||me.userPrincipalName,name:me.displayName,campus:me[cf]||'',dept:me[df]||''});whoLine();
+ const u=new URL(CONF.siteUrl),path=u.pathname.replace(/\/+$/,'');
+ const site=await gx('GET',path?`/sites/${u.hostname}:${path}`:`/sites/${u.hostname}`);MS.siteId=site.id;
+ const ls=await gx('GET',`/sites/${site.id}/lists?$select=id,displayName&$top=500`);
+ MS.lists={};for(const[k,n]of Object.entries(LISTS)){const l=(ls.value||[]).find(x=>x.displayName===n);if(l)MS.lists[k]=l.id}
+ if(Object.keys(MS.lists).length<3){showSetup();return}
+ await refreshAll(true);
+ setInterval(()=>{if(!document.hidden)refreshAll(false).catch(()=>{})},60000);
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshAll(false).catch(()=>{})})}
+render();
+(async()=>{
+ if(!CONF.clientId||!CONF.siteUrl||!window.msal){demo();return}
+ try{
+  const pca=new msal.PublicClientApplication({auth:{clientId:CONF.clientId,authority:'https://login.microsoftonline.com/'+(CONF.tenantId||'organizations'),redirectUri:location.origin+location.pathname.replace(/index\.html$/,'')},cache:{cacheLocation:'localStorage'}});
+  await pca.initialize();
+  const r=await pca.handleRedirectPromise();
+  const acct=(r&&r.account)||pca.getActiveAccount()||pca.getAllAccounts()[0];
+  MS={pca,account:acct};
+  if(!acct){showMsSignIn();return}
+  pca.setActiveAccount(acct);
+  await connect()}
+ catch(e){
+  msPage(`<h1>Can’t connect</h1><p class="bad">${h(e.message||String(e))}</p><p>${e.status===403||e.status===401?'Your account doesn’t have access to the Staff Forms site in SharePoint. Ask ICT to add you as a member of that site.':e.status===404?'The SharePoint site address in config.js wasn’t found. ICT should check it.':'Try reloading the page. If it keeps happening, tell ICT.'}</p><button class="btn" id="retry">Try again</button>`);
+  $('#retry').onclick=()=>location.reload()}
+})();
+}
+</script>
+</body>
+</html>
