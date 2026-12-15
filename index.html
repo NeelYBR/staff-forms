@@ -493,7 +493,15 @@ function vEdit(){
  <div class="btns"><button class="btn primary" id="saveform">Save form</button><button class="btn" data-nav="forms">Cancel</button>${S.forms.some(x=>x.id===f.id)?'<button class="btn danger" id="delform">Delete form</button>':''}</div>`}
 function vSettings(){
  const c=S.cfg;
+ const inv=c.invites||[];
  return `<h1>People &amp; settings</h1>
+ <div class="card"><h2>Invite someone</h2><p class="note" style="max-width:70ch">Sends an email invitation with a link to Staff Forms and tells them which login to use. Inviting someone as a campus manager or ICT admin also gives them that access.</p>
+ <div class="row"><label><span class="req">Email</span><input id="i_email" type="email" placeholder="name@ybr.vic.edu.au"></label><label>Name<input id="i_name"></label>
+ <label><span class="req">Login</span><select id="i_role"><option value="staff">Staff (teacher)</option><option value="manager">Campus manager</option><option value="admin">ICT admin</option></select></label>
+ <label>Campus <span class="note">(for campus managers)</span><select id="i_campus">${c.campuses.map(x=>`<option>${h(x)}</option>`).join('')}<option>All</option></select></label></div>
+ <label>Personal message <span class="note">(optional)</span><textarea id="i_msg" style="min-height:70px"></textarea></label>
+ <button class="btn primary" id="isend">Send invite</button>
+ ${inv.length?`<h3 style="margin-top:22px">Invites sent</h3><div class="scroll"><table class="stack"><thead><tr><th>Email</th><th>Login</th><th>Campus</th><th>Sent</th><th>By</th></tr></thead><tbody>${inv.slice().reverse().map(x=>`<tr><td>${h(x.email)}</td><td>${h(x.label)}</td><td>${h(x.campus||'')}</td><td>${ftime(x.at)}</td><td>${h(x.by)}</td></tr>`).join('')}</tbody></table></div>`:''}</div>
  <div class="card"><h2>Roles</h2><p class="note" style="max-width:70ch">Line managers come from Microsoft Entra ID, so you don’t list them here. Add people who approve by role (for example Campus Principal or WHS Officer), plus Leadership (dashboard for their campus) and Admin (everything). Use campus “All” for a role that covers every campus. A <b>Fallback approver</b> gets forms when no line manager or role holder is found.</p>
  <div class="scroll"><table class="stack"><thead><tr><th>Email</th><th>Name</th><th>Role</th><th>Campus</th><th></th></tr></thead><tbody>
  ${c.roles.map((r,i)=>`<tr><td>${h(r.email)}</td><td>${h(r.name||'')}</td><td>${h(r.role)}</td><td>${h(r.campus||'All')}</td><td><button class="btn sm" data-rdel="${i}">Remove</button></td></tr>`).join('')}
@@ -586,6 +594,18 @@ function settingsEvents(){
  $('#radd').onclick=()=>{const email=lc($('#r_email').value),role=$('#r_role').value.trim();
   if(!/^\S+@\S+\.\S+$/.test(email)||!role){toast('Enter an email address and a role.');return}
   c.roles.push({email,name:$('#r_name').value.trim()||email,role,campus:$('#r_campus').value});save('Role added.')};
+ $('#isend').onclick=async()=>{
+  const email=lc($('#i_email').value),name=$('#i_name').value.trim()||email,role=$('#i_role').value,campus=$('#i_campus').value,msg=$('#i_msg').value.trim();
+  if(!/^\S+@\S+\.\S+$/.test(email)){toast('Enter the person’s email address.');return}
+  const label={staff:'Staff',manager:'Campus manager',admin:'ICT admin'}[role];
+  if(role==='manager'&&!c.roles.some(r=>lc(r.email)===email&&r.role==='Campus manager'&&r.campus===campus))c.roles.push({email,name,role:'Campus manager',campus});
+  if(role==='admin'&&!c.roles.some(r=>lc(r.email)===email&&r.role==='Admin'))c.roles.push({email,name,role:'Admin',campus:'All'});
+  c.invites=(c.invites||[]).concat({email,name,role,label,campus:role==='manager'?campus:'',at:new Date().toISOString(),by:S.me.name});
+  const link=location.origin+location.pathname;
+  const html=`<p>Hi ${h(name)},</p><p>${h(S.me.name)} has invited you to <b>YBR Staff Forms</b>${role==='manager'?` as the <b>campus manager for ${h(campus)}</b>`:role==='admin'?' as an <b>ICT admin</b>':''}.</p>${msg?`<p>${h(msg)}</p>`:''}<p>Open <a href="${h(link)}">${h(link)}</a>, choose <b>${label}</b>, and sign in with your school Microsoft account.</p>${role==='staff'?'<p>You can fill in incident reports, WHS reports, excursion checklists, declarations, and IT or facilities requests, then follow where each one is up to.</p>':'<p>You’ll get an email whenever a form needs your approval.</p>'}`;
+  $('#isend').disabled=true;
+  try{await store.saveCfg(c);await store.mail(email,`You’re invited to YBR Staff Forms (${label})`,html);render()}
+  catch(e){$('#isend').disabled=false;toast('Couldn’t send the invite: '+e.message,7000)}};
  $('#ssave').onclick=()=>{c.campuses=$('#s_camp').value.split(',').map(s=>s.trim()).filter(Boolean);c.overdueDays=Math.max(1,+$('#s_od').value||3);
   if(!c.campuses.length){toast('Add at least one campus.');return}save('Settings saved.')}}
 
@@ -602,8 +622,9 @@ function connectLocal(){
  return gx('GET','/me?$select=displayName,mail,userPrincipalName,officeLocation,department').then(me=>{
   setMe({email:me.mail||me.userPrincipalName,name:me.displayName,campus:CAMPUSES.includes(me.officeLocation)?me.officeLocation:'',dept:me.department||''});
   S.demo=true;let d=null;try{d=JSON.parse(localStorage.getItem('sf_local2')||'null')}catch(e){}
-  const cfg={...clone(DEFCFG),roles:clone(NEEL_ROLES)};
+  const cfg={...clone(DEFCFG),roles:clone(NEEL_ROLES).concat(CONF.roles||[])};
   S.subs=d?d.subs:[];S.notes=d&&d.notes||[];S.forms=d?d.forms:clone(DEFAULT_FORMS);S.cfg=d?d.cfg:cfg;
+  for(const r of CONF.roles||[])if(!S.cfg.roles.some(x=>lc(x.email)===lc(r.email)&&x.role===r.role&&x.campus===r.campus))S.cfg.roles.push(r);
   S.loaded=true;$('#banner').innerHTML='';openFromHash();render()})}
 function msPage(html){$('#nav').innerHTML='';$('#main').innerHTML=`<div style="max-width:70ch">${html}</div>`}
 function showMsSignIn(){S.loaded=true;render();return;msPage(`<h1>Sign in</h1><p>Use your school Microsoft account.</p><button class="btn primary" id="mslogin">Sign in with Microsoft</button>`);$('#mslogin').onclick=()=>MS.pca.loginRedirect({scopes:SCOPES,prompt:'select_account'})}
