@@ -103,7 +103,7 @@ Commit the change. The site redeploys by itself in a minute or two.
 As Admin, open **People & settings**:
 
 - **Campuses:** YP, YS, BRP, BRS and ELC are already set up.
-- **Roles:** add each campus manager with role **Campus manager** and their campus. Add any other ICT admins with role **Admin** and campus **All**.
+- **Roles:** Neel Lodhiya (neel.lodhiya@ybr.vic.edu.au) is already set as **Campus manager** for **YP**. Add Rabbi Green for **YS**, and the managers for BRP, BRS and ELC, the same way: role **Campus manager** and their campus. Add any other ICT admins with role **Admin** and campus **All**.
 
   | Role | Used for |
   |---|---|

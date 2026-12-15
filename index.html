@@ -144,7 +144,7 @@ const ROLE_SUGGEST=['Campus manager','Admin','Leadership','Campus Principal','WH
 
 /* ---------- state ---------- */
 const CONF=window.SF_CONFIG||{};
-const S={demo:false,loaded:false,me:null,subs:[],forms:[],cfg:clone(DEFCFG),view:'new',formId:null,sel:null,editing:null,F:{campus:'',dept:'',form:'',status:'',from:'',to:'',q:''}};
+const S={notes:[],demo:false,loaded:false,me:null,subs:[],forms:[],cfg:clone(DEFCFG),view:'new',formId:null,sel:null,editing:null,F:{campus:'',dept:'',form:'',status:'',from:'',to:'',q:''}};
 const isAdmin=()=>S.cfg.roles.some(r=>r.role==='Admin'&&lc(r.email)===S.me.email);
 const holds=(role,campus)=>S.cfg.roles.some(r=>r.role===role&&lc(r.email)===S.me.email&&(!campus||!r.campus||r.campus==='All'||r.campus===campus));
 const managerCampuses=()=>S.cfg.roles.filter(r=>r.role==='Campus manager'&&lc(r.email)===S.me.email).map(r=>r.campus||'All');
@@ -204,13 +204,13 @@ const DEMO_PEOPLE=[
  {email:'priya.shah@example.edu.au',name:'Priya Shah',campus:'YS',dept:'Mathematics'},{email:'daniel.cohen@example.edu.au',name:'Daniel Cohen',campus:'YS',dept:'HPE'},
  {email:'sophie.klein@example.edu.au',name:'Sophie Klein',campus:'BRP',dept:'Primary'},{email:'ben.carter@example.edu.au',name:'Ben Carter',campus:'BRS',dept:'Science'},
  {email:'mia.fraser@example.edu.au',name:'Mia Fraser',campus:'ELC',dept:'Early learning'},
- {email:'sarah.nguyen@example.edu.au',name:'Sarah Nguyen',campus:'YP'},{email:'tom.riley@example.edu.au',name:'Tom Riley',campus:'YS'},
+ {email:'neel.lodhiya@ybr.vic.edu.au',name:'Neel Lodhiya',campus:'YP'},{email:'rabbi.green@example.edu.au',name:'Rabbi Green',campus:'YS'},
  {email:'rachel.gold@example.edu.au',name:'Rachel Gold',campus:'BRP'},{email:'david.okafor@example.edu.au',name:'David Okafor',campus:'BRS'},
  {email:'grace.liu@example.edu.au',name:'Grace Liu',campus:'ELC'},{email:'jordan.ellis@example.edu.au',name:'Jordan Ellis',campus:'',dept:'ICT'}];
 const person=e=>DEMO_PEOPLE.find(p=>p.email===lc(e));
 const DEMO_CFG={campuses:CAMPUSES.slice(),overdueDays:3,roles:[
  {email:'jordan.ellis@example.edu.au',name:'Jordan Ellis',role:'Admin',campus:'All'},
- ...[['sarah.nguyen','Sarah Nguyen','YP'],['tom.riley','Tom Riley','YS'],['rachel.gold','Rachel Gold','BRP'],['david.okafor','David Okafor','BRS'],['grace.liu','Grace Liu','ELC']].map(([e,n,c])=>({email:e+'@example.edu.au',name:n,role:'Campus manager',campus:c}))]};
+ ...[['neel.lodhiya@ybr.vic.edu.au','Neel Lodhiya','YP'],['rabbi.green@example.edu.au','Rabbi Green','YS'],['rachel.gold@example.edu.au','Rachel Gold','BRP'],['david.okafor@example.edu.au','David Okafor','BRS'],['grace.liu@example.edu.au','Grace Liu','ELC']].map(([e,n,c])=>({email:e,name:n,role:'Campus manager',campus:c}))]};
 const DEMO_STAFF=DEMO_PEOPLE.slice(0,7);
 function demoData(){
  let seed=11;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280,pick=a=>a[Math.floor(rnd()*a.length)];
@@ -231,7 +231,7 @@ function demoData(){
  return out.sort((a,b)=>b.at.localeCompare(a.at))}
 function vLogin(){
  const mgrs=DEMO_CFG.roles.filter(r=>r.role==='Campus manager');
- return `<h1>Sign in</h1><p class="mute" style="max-width:68ch">Choose how you’re signing in. In the live app everyone uses their school Microsoft account, and ICT sets who is a campus manager or admin.</p>
+ return `<h1>Sign in</h1><p class="mute" style="max-width:68ch">Choose how you’re signing in.</p>
  <div class="picks" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
   <form class="card" id="lg_staff"><h2>Staff</h2><p class="note">Fill in and submit forms.</p>
    <label><span class="req">Your name</span><input id="lg_name" list="lg_names" required autocomplete="name"></label><datalist id="lg_names">${DEMO_STAFF.map(p=>`<option value="${h(p.name)}">`).join('')}</datalist>
@@ -251,7 +251,7 @@ function loginEvents(){
  $('#lg_mgr').onsubmit=e=>{e.preventDefault();done(person($('#lg_m').value))};
  $('#lg_admin').onsubmit=e=>{e.preventDefault();done(person('jordan.ellis@example.edu.au'))}}
 function saveDemo()
-{if(!S.demo)return;try{localStorage.setItem('sf_demo2',JSON.stringify({subs:S.subs,forms:S.forms,cfg:S.cfg}))}catch(e){}}
+{if(!S.demo)return;try{localStorage.setItem('sf_demo3',JSON.stringify({subs:S.subs,forms:S.forms,cfg:S.cfg,notes:S.notes}))}catch(e){}}
 
 /* ---------- store: one API whether we're on Microsoft 365 or in the preview ---------- */
 const local=(arr,o)=>{const i=S[arr].findIndex(x=>x.id===o.id);if(i<0)S[arr].unshift(clone(o));else S[arr][i]=clone(o)};
@@ -277,7 +277,7 @@ const store={
   return {name:file.name,url:j.webUrl}},
  async mail(to,subject,html){
   if(!to)return;
-  if(!MS){toast(`Preview: an email would go to ${to} — “${subject}”`);return}
+  if(!MS){const n=S.cfg.roles.find(r=>lc(r.email)===lc(to))?.name||person(to)?.name||to;S.notes.push({to:lc(to),subject,at:new Date().toISOString(),read:false});saveDemo();toast(`Notification sent to ${n} (${to}).`,6000);return}
   if(CONF.sendEmail===false)return;
   try{await gx('POST','/me/sendMail',{message:{subject,body:{contentType:'HTML',content:html},toRecipients:[{emailAddress:{address:to}}]},saveToSentItems:false})}
   catch(e){toast('Saved, but the notification email couldn’t be sent: '+e.message,8000)}}
@@ -332,9 +332,9 @@ function navItems(){
 function go(v,extra){S.view=v;Object.assign(S,extra||{});render();window.scrollTo(0,0)}
 function whoLine(){
  if(!S.me){$('#who').textContent='';return}
- if(S.demo){$('#who').innerHTML=`Preview · signed in as ${h(S.me.name)} · ${h(ROLE_NAME[myRole()])}${myRole()==='manager'?' ('+h(managerCampuses().join(', '))+')':''} <button id="so">Sign out</button> <button id="reset">Reset sample data</button>`;
+ if(S.demo){$('#who').innerHTML=`Signed in as ${h(S.me.name)} · ${h(ROLE_NAME[myRole()])}${myRole()==='manager'?' ('+h(managerCampuses().join(', '))+')':''} <button id="so">Sign out</button> <button id="reset">Reset sample data</button>`;
   $('#so').onclick=()=>{S.me=null;S.sel=null;S.view='';render()};
-  $('#reset').onclick=()=>{try{localStorage.removeItem('sf_demo2')}catch(e){}location.reload()};return}
+  $('#reset').onclick=()=>{try{localStorage.removeItem('sf_demo3')}catch(e){}location.reload()};return}
  $('#who').innerHTML=`Signed in as ${h(S.me.name)} · ${h(ROLE_NAME[myRole()])}${myRole()==='manager'?' ('+h(managerCampuses().join(', '))+')':''} <button id="so">Sign out</button>`;
  $('#so').onclick=()=>MS.pca.logoutRedirect({account:MS.account})}
 function render(){
@@ -346,7 +346,9 @@ function render(){
  if(!S.loaded)return;
  if(!S.me){$('#main').innerHTML=vLogin();loginEvents();return}
  const V={new:vNew,fill:vFill,mine:vMine,approve:vApprove,dash:vDash,forms:vForms,edit:vEdit,settings:vSettings}[S.view];
- $('#main').innerHTML=V();
+ const mine=S.demo?S.notes.filter(n=>n.to===S.me.email&&!n.read):[];
+ $('#main').innerHTML=(mine.length?`<div class="card" id="inbox" style="border-color:var(--acc);background:var(--grey);padding:14px 16px"><h3>New notifications for you (${mine.length})</h3><ul style="margin:0;padding-left:20px">${mine.map(n=>`<li>${h(n.subject)} <span class="note">· ${ftime(n.at)}</span></li>`).join('')}</ul></div>`:'')+V();
+ if(mine.length){mine.forEach(n=>n.read=true);saveDemo()}
  after()}
 $('#nav').addEventListener('click',e=>{const a=e.target.closest('[data-nav]');if(!a)return;e.preventDefault();go(a.dataset.nav,{sel:null})});
 
@@ -562,10 +564,9 @@ function setMe(p){S.me={email:lc(p.email),name:p.name,campus:p.campus||'',dept:p
 function openFromHash(){const m=location.hash.match(/^#sub=(.+)$/);if(!m)return;const id=decodeURIComponent(m[1]);const s=S.subs.find(x=>x.id===id);if(!s)return;
  S.sel=id;S.view=canAct(s)?'approve':s.by.email===S.me.email?'mine':canDash()?'dash':'approve';history.replaceState(null,'',location.pathname)}
 function demo(){
- S.demo=true;let d=null;try{d=JSON.parse(localStorage.getItem('sf_demo2')||'null')}catch(e){}
- S.subs=d?d.subs:demoData();S.forms=d?d.forms:clone(DEFAULT_FORMS);S.cfg=d?d.cfg:clone(DEMO_CFG);
+ S.demo=true;let d=null;try{d=JSON.parse(localStorage.getItem('sf_demo3')||'null')}catch(e){}
+ S.subs=d?d.subs:demoData();S.notes=d&&d.notes||[];S.forms=d?d.forms:clone(DEFAULT_FORMS);S.cfg=d?d.cfg:clone(DEMO_CFG);
  S.me=null;S.loaded=true;
- $('#banner').innerHTML='<div class="wrap"><p><b>Preview.</b> This is sample data in your browser only, and no emails are sent. Sign out to try another login: staff, campus manager or ICT admin. Fill in config.js to connect it to Microsoft 365.</p></div>';
  render()}
 function msPage(html){$('#nav').innerHTML='';$('#main').innerHTML=`<div style="max-width:70ch">${html}</div>`}
 function showMsSignIn(){msPage(`<h1>Sign in</h1><p>Use your school Microsoft account.</p><button class="btn primary" id="mslogin">Sign in with Microsoft</button>`);$('#mslogin').onclick=()=>MS.pca.loginRedirect({scopes:SCOPES,prompt:'select_account'})}
@@ -582,7 +583,7 @@ async function setupLists(){
   for(const[k,n]of Object.entries(LISTS)){if(MS.lists[k])continue;
    const j=await gx('POST',`/sites/${MS.siteId}/lists`,{displayName:n,columns:cols[k],list:{template:'genericList'}},{scopes:['Sites.Manage.All']});MS.lists[k]=j.id}
   await sleep(1500);
-  await putItem('settings',{...clone(DEFCFG),roles:[{email:S.me.email,name:S.me.name,role:'Admin',campus:'All'}],id:'main'});
+  await putItem('settings',{...clone(DEFCFG),roles:[{email:S.me.email,name:S.me.name,role:'Admin',campus:'All'},{email:'neel.lodhiya@ybr.vic.edu.au',name:'Neel Lodhiya',role:'Campus manager',campus:'YP'}],id:'main'});
   for(const f of DEFAULT_FORMS)await putItem('forms',clone(f));
   toast('Lists created. You’re the first Admin — add your campuses and role holders under People & settings.',8000);
   await refreshAll(true);S.view='settings';render()}
