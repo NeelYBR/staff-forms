@@ -216,6 +216,7 @@ const person=e=>DEMO_PEOPLE.find(p=>p.email===lc(e));
 const DEMO_CFG={campuses:CAMPUSES.slice(),overdueDays:3,roles:[
  {email:'jordan.ellis@example.edu.au',name:'Jordan Ellis',role:'Admin',campus:'All'},
  ...[['neel.lodhiya@ybr.vic.edu.au','Neel Lodhiya','YP'],['rabbi.green@example.edu.au','Rabbi Green','YS'],['rachel.gold@example.edu.au','Rachel Gold','BRP'],['david.okafor@example.edu.au','David Okafor','BRS'],['grace.liu@example.edu.au','Grace Liu','ELC']].map(([e,n,c])=>({email:e,name:n,role:'Campus manager',campus:c}))]};
+const NEEL_ROLES=[{email:'neel.lodhiya@ybr.vic.edu.au',name:'Neel Lodhiya',role:'Admin',campus:'All'},{email:'neel.lodhiya@ybr.vic.edu.au',name:'Neel Lodhiya',role:'Campus manager',campus:'All'}];
 const DEMO_STAFF=DEMO_PEOPLE.slice(0,7);
 function demoData(){
  let seed=11;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280,pick=a=>a[Math.floor(rnd()*a.length)];
@@ -256,7 +257,7 @@ function loginEvents(){
  $('#lg_mgr').onsubmit=e=>{e.preventDefault();done(person($('#lg_m').value))};
  $('#lg_admin').onsubmit=e=>{e.preventDefault();done(person('jordan.ellis@example.edu.au'))}}
 function saveDemo()
-{if(!S.demo)return;try{localStorage.setItem(MS?'sf_local1':'sf_demo3',JSON.stringify({subs:S.subs,forms:S.forms,cfg:S.cfg,notes:S.notes}))}catch(e){}}
+{if(!S.demo)return;try{localStorage.setItem(MS?'sf_local2':'sf_demo3',JSON.stringify({subs:S.subs,forms:S.forms,cfg:S.cfg,notes:S.notes}))}catch(e){}}
 
 /* ---------- store: one API whether we're on Microsoft 365 or in the preview ---------- */
 const local=(arr,o)=>{const i=S[arr].findIndex(x=>x.id===o.id);if(i<0)S[arr].unshift(clone(o));else S[arr][i]=clone(o)};
@@ -581,9 +582,9 @@ function demo(){
 function connectLocal(){
  return gx('GET','/me?$select=displayName,mail,userPrincipalName,officeLocation,department').then(me=>{
   setMe({email:me.mail||me.userPrincipalName,name:me.displayName,campus:CAMPUSES.includes(me.officeLocation)?me.officeLocation:'',dept:me.department||''});
-  S.demo=true;let d=null;try{d=JSON.parse(localStorage.getItem('sf_local1')||'null')}catch(e){}
-  const cfg=clone(DEMO_CFG);cfg.roles=cfg.roles.filter(r=>r.role!=='Admin');cfg.roles.unshift({email:'neel.lodhiya@ybr.vic.edu.au',name:'Neel Lodhiya',role:'Admin',campus:'All'});
-  S.subs=d?d.subs:demoData();S.notes=d&&d.notes||[];S.forms=d?d.forms:clone(DEFAULT_FORMS);S.cfg=d?d.cfg:cfg;
+  S.demo=true;let d=null;try{d=JSON.parse(localStorage.getItem('sf_local2')||'null')}catch(e){}
+  const cfg={...clone(DEFCFG),roles:clone(NEEL_ROLES)};
+  S.subs=d?d.subs:[];S.notes=d&&d.notes||[];S.forms=d?d.forms:clone(DEFAULT_FORMS);S.cfg=d?d.cfg:cfg;
   S.loaded=true;$('#banner').innerHTML='';openFromHash();render()})}
 function msPage(html){$('#nav').innerHTML='';$('#main').innerHTML=`<div style="max-width:70ch">${html}</div>`}
 function showMsSignIn(){msPage(`<h1>Sign in</h1><p>Use your school Microsoft account.</p><button class="btn primary" id="mslogin">Sign in with Microsoft</button>`);$('#mslogin').onclick=()=>MS.pca.loginRedirect({scopes:SCOPES,prompt:'select_account'})}
@@ -600,7 +601,7 @@ async function setupLists(){
   for(const[k,n]of Object.entries(LISTS)){if(MS.lists[k])continue;
    const j=await gx('POST',`/sites/${MS.siteId}/lists`,{displayName:n,columns:cols[k],list:{template:'genericList'}},{scopes:['Sites.Manage.All']});MS.lists[k]=j.id}
   await sleep(1500);
-  await putItem('settings',{...clone(DEFCFG),roles:[{email:S.me.email,name:S.me.name,role:'Admin',campus:'All'},{email:'neel.lodhiya@ybr.vic.edu.au',name:'Neel Lodhiya',role:'Campus manager',campus:'YP'}],id:'main'});
+  await putItem('settings',{...clone(DEFCFG),roles:clone(NEEL_ROLES).concat(lc(S.me.email)==='neel.lodhiya@ybr.vic.edu.au'?[]:[{email:S.me.email,name:S.me.name,role:'Admin',campus:'All'}]),id:'main'});
   for(const f of DEFAULT_FORMS)await putItem('forms',clone(f));
   toast('Lists created. You’re the first Admin — add your campuses and role holders under People & settings.',8000);
   await refreshAll(true);S.view='settings';render()}
