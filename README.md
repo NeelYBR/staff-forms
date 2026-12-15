@@ -14,4 +14,6 @@ Data is stored in SharePoint lists in the school's own tenant, through Microsoft
 
 **Try it:** open `index.html` with `config.js` left empty. It runs as a preview with sample data, starting on a sign-in page with the three logins.
 
+**Test mode (now live):** with only `clientId` and `tenantId` filled in `config.js`, staff sign in with their Microsoft account and approval emails are sent through Microsoft 365. Forms are saved in each person's browser only, so a manager only sees forms submitted on the same computer. Add `siteUrl` to store everything centrally in SharePoint.
+
 **Set it up:** see [SETUP.md](SETUP.md).

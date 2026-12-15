@@ -166,7 +166,8 @@ const roleHolder=(role,campus)=>{const r=S.cfg.roles.filter(x=>x.role===role);co
 
 /* ---------- Microsoft 365: SharePoint lists through Microsoft Graph ---------- */
 const LISTS={subs:'StaffFormSubmissions',forms:'StaffFormDefinitions',settings:'StaffFormSettings'};
-const SCOPES=['User.Read','User.Read.All','Sites.ReadWrite.All'].concat(CONF.sendEmail===false?[]:['Mail.Send']);
+const SCOPES=(CONF.siteUrl?['User.Read','User.Read.All','Sites.ReadWrite.All']:['User.Read']).concat(CONF.sendEmail===false?[]:['Mail.Send']);
+const LIVE=()=>!!(MS&&MS.siteId);
 let MS=null;const IDS={subs:{},forms:{},settings:{}};
 async function token(scopes){
  scopes=scopes||SCOPES;
@@ -255,35 +256,37 @@ function loginEvents(){
  $('#lg_mgr').onsubmit=e=>{e.preventDefault();done(person($('#lg_m').value))};
  $('#lg_admin').onsubmit=e=>{e.preventDefault();done(person('jordan.ellis@example.edu.au'))}}
 function saveDemo()
-{if(!S.demo)return;try{localStorage.setItem('sf_demo3',JSON.stringify({subs:S.subs,forms:S.forms,cfg:S.cfg,notes:S.notes}))}catch(e){}}
+{if(!S.demo)return;try{localStorage.setItem(MS?'sf_local1':'sf_demo3',JSON.stringify({subs:S.subs,forms:S.forms,cfg:S.cfg,notes:S.notes}))}catch(e){}}
 
 /* ---------- store: one API whether we're on Microsoft 365 or in the preview ---------- */
 const local=(arr,o)=>{const i=S[arr].findIndex(x=>x.id===o.id);if(i<0)S[arr].unshift(clone(o));else S[arr][i]=clone(o)};
 const store={
- async saveSub(s){if(MS)await putItem('subs',s);local('subs',s);saveDemo()},
- async freshSub(id){if(MS){const s=await getItem('subs',id);if(s)local('subs',s);return s}return S.subs.find(x=>x.id===id)},
- async saveForm(f){if(MS)await putItem('forms',f);local('forms',f);saveDemo()},
- async delForm(id){if(MS)await delItem('forms',id);S.forms=S.forms.filter(f=>f.id!==id);saveDemo()},
- async saveCfg(c){if(MS)await putItem('settings',{...c,id:'main'});S.cfg=clone(c);saveDemo()},
+ async saveSub(s){if(LIVE())await putItem('subs',s);local('subs',s);saveDemo()},
+ async freshSub(id){if(LIVE()){const s=await getItem('subs',id);if(s)local('subs',s);return s}return S.subs.find(x=>x.id===id)},
+ async saveForm(f){if(LIVE())await putItem('forms',f);local('forms',f);saveDemo()},
+ async delForm(id){if(LIVE())await delItem('forms',id);S.forms=S.forms.filter(f=>f.id!==id);saveDemo()},
+ async saveCfg(c){if(LIVE())await putItem('settings',{...c,id:'main'});S.cfg=clone(c);saveDemo()},
  async manager(email){
-  if(!MS){const p=person(email);const m=p&&person(p.mgr);return m?{email:m.email,name:m.name}:null}
+  if(!LIVE()){const p=person(email);const m=p&&person(p.mgr);return m?{email:m.email,name:m.name}:null}
   try{const j=await gx('GET',(email===S.me.email?'/me':'/users/'+encodeURIComponent(email))+'/manager?$select=displayName,mail,userPrincipalName');return {email:lc(j.mail||j.userPrincipalName),name:j.displayName}}
   catch(e){if(e.status===404)return null;throw e}},
  async name(email){
   const r=S.cfg.roles.find(x=>lc(x.email)===email&&x.name&&x.name!==x.email);if(r)return r.name;
-  if(!MS)return person(email)?.name||email;
+  if(!LIVE())return person(email)?.name||email;
   try{const j=await gx('GET','/users/'+encodeURIComponent(email)+'?$select=displayName');return j.displayName||email}catch(e){return email}},
  async upload(ref,file){
-  if(!MS)return {name:file.name,url:''};
+  if(!LIVE())return {name:file.name,url:''};
   if(file.size>4*1024*1024)throw new Error(file.name+' is over 4 MB. Please attach a smaller file.');
   const safe=file.name.replace(/[^\w.\- ]+/g,'_');
   const j=await gx('PUT',`/sites/${MS.siteId}/drive/root:/StaffFormAttachments/${encodeURIComponent(ref)}/${encodeURIComponent(safe)}:/content`,file,{raw:true});
   return {name:file.name,url:j.webUrl}},
  async mail(to,subject,html){
   if(!to)return;
-  if(!MS){const n=S.cfg.roles.find(r=>lc(r.email)===lc(to))?.name||person(to)?.name||to;S.notes.push({to:lc(to),subject,at:new Date().toISOString(),read:false});saveDemo();toast(`Notification sent to ${n} (${to}).`,6000);return}
+  const n=S.cfg.roles.find(r=>lc(r.email)===lc(to))?.name||person(to)?.name||to;
+  if(S.demo){S.notes.push({to:lc(to),subject,at:new Date().toISOString(),read:false});saveDemo()}
+  if(!MS||/@example\./i.test(to)){toast(`Notification sent to ${n} (${to}).`,6000);return}
   if(CONF.sendEmail===false)return;
-  try{await gx('POST','/me/sendMail',{message:{subject,body:{contentType:'HTML',content:html},toRecipients:[{emailAddress:{address:to}}]},saveToSentItems:false})}
+  try{await gx('POST','/me/sendMail',{message:{subject,body:{contentType:'HTML',content:html},toRecipients:[{emailAddress:{address:to}}]},saveToSentItems:false});toast(`Email sent to ${n} (${to}).`,6000)}
   catch(e){toast('Saved, but the notification email couldn’t be sent: '+e.message,8000)}}
 };
 
@@ -339,7 +342,7 @@ function switcher(){const v=views();if(v.length<2)return '';return ` · view as 
 function bindSwitcher(){const el=$('#viewas');if(el)el.onchange=()=>{S.viewAs=el.value;try{localStorage.setItem('sf_view',el.value)}catch(e){}S.sel=null;S.view='';render()}}
 function whoLine(){
  if(!S.me){$('#who').textContent='';return}
- if(S.demo){$('#who').innerHTML=`Signed in as ${h(S.me.name)} · ${h(ROLE_NAME[myRole()])}${myRole()==='manager'?' ('+h(managerCampuses().join(', '))+')':''}${switcher()} <button id="so">Sign out</button> <button id="reset">Reset sample data</button>`;bindSwitcher();
+ if(S.demo&&!MS){$('#who').innerHTML=`Signed in as ${h(S.me.name)} · ${h(ROLE_NAME[myRole()])}${myRole()==='manager'?' ('+h(managerCampuses().join(', '))+')':''}${switcher()} <button id="so">Sign out</button> <button id="reset">Reset sample data</button>`;bindSwitcher();
   $('#so').onclick=()=>{S.me=null;S.sel=null;S.view='';S.viewAs='';render()};
   $('#reset').onclick=()=>{try{localStorage.removeItem('sf_demo3')}catch(e){}location.reload()};return}
  $('#who').innerHTML=`Signed in as ${h(S.me.name)} · ${h(ROLE_NAME[myRole()])}${myRole()==='manager'?' ('+h(managerCampuses().join(', '))+')':''}${switcher()} <button id="so">Sign out</button>`;bindSwitcher();
@@ -575,6 +578,13 @@ function demo(){
  S.subs=d?d.subs:demoData();S.notes=d&&d.notes||[];S.forms=d?d.forms:clone(DEFAULT_FORMS);S.cfg=d?d.cfg:clone(DEMO_CFG);
  S.me=null;S.loaded=true;
  render()}
+function connectLocal(){
+ return gx('GET','/me?$select=displayName,mail,userPrincipalName,officeLocation,department').then(me=>{
+  setMe({email:me.mail||me.userPrincipalName,name:me.displayName,campus:CAMPUSES.includes(me.officeLocation)?me.officeLocation:'',dept:me.department||''});
+  S.demo=true;let d=null;try{d=JSON.parse(localStorage.getItem('sf_local1')||'null')}catch(e){}
+  const cfg=clone(DEMO_CFG);cfg.roles=cfg.roles.filter(r=>r.role!=='Admin');cfg.roles.unshift({email:'neel.lodhiya@ybr.vic.edu.au',name:'Neel Lodhiya',role:'Admin',campus:'All'});
+  S.subs=d?d.subs:demoData();S.notes=d&&d.notes||[];S.forms=d?d.forms:clone(DEFAULT_FORMS);S.cfg=d?d.cfg:cfg;
+  S.loaded=true;$('#banner').innerHTML='';openFromHash();render()})}
 function msPage(html){$('#nav').innerHTML='';$('#main').innerHTML=`<div style="max-width:70ch">${html}</div>`}
 function showMsSignIn(){msPage(`<h1>Sign in</h1><p>Use your school Microsoft account.</p><button class="btn primary" id="mslogin">Sign in with Microsoft</button>`);$('#mslogin').onclick=()=>MS.pca.loginRedirect({scopes:SCOPES,prompt:'select_account'})}
 function showSetup(){
@@ -616,7 +626,7 @@ async function connect(){
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshAll(false).catch(()=>{})})}
 render();
 (async()=>{
- if(!CONF.clientId||!CONF.siteUrl||!window.msal){demo();return}
+ if(!CONF.clientId||!window.msal){demo();return}
  try{
   const pca=new msal.PublicClientApplication({auth:{clientId:CONF.clientId,authority:'https://login.microsoftonline.com/'+(CONF.tenantId||'organizations'),redirectUri:location.origin+location.pathname.replace(/index\.html$/,'')},cache:{cacheLocation:'localStorage'}});
   await pca.initialize();
@@ -625,7 +635,7 @@ render();
   MS={pca,account:acct};
   if(!acct){showMsSignIn();return}
   pca.setActiveAccount(acct);
-  await connect()}
+  if(CONF.siteUrl)await connect();else await connectLocal()}
  catch(e){
   msPage(`<h1>Can’t connect</h1><p class="bad">${h(e.message||String(e))}</p><p>${e.status===403||e.status===401?'Your account doesn’t have access to the Staff Forms site in SharePoint. Ask ICT to add you as a member of that site.':e.status===404?'The SharePoint site address in config.js wasn’t found. ICT should check it.':'Try reloading the page. If it keeps happening, tell ICT.'}</p><button class="btn" id="retry">Try again</button>`);
   $('#retry').onclick=()=>location.reload()}
