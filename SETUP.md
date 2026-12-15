@@ -17,17 +17,21 @@ What's in this repository:
 | `msal-browser.min.js` | Microsoft's sign-in library (v4.30.0), included so nothing loads from elsewhere |
 | `staticwebapp.config.json` | Settings for Azure Static Web Apps |
 
-If `config.js` is left empty, the app opens as a **preview** with sample data, so you can try it before setting anything up. The preview has a "viewing as" menu to switch between a teacher, a head of department, a principal and the ICT administrator. It keeps its data in your browser only and sends no emails.
+If `config.js` is left empty, the app opens as a **preview** with sample data, so you can try it before setting anything up. The preview starts on a sign-in page with the three logins: staff, campus manager and ICT admin. It keeps its data in your browser only and sends no emails.
 
 ---
 
-## 1. Check Entra ID profiles
+## 1. How people get their login
 
-Approvals go to each person's **line manager**, read from their Microsoft profile. Campus and department are read from it too.
+Everyone signs in with their school Microsoft account. The app then decides which of three logins they get:
 
-1. In **entra.microsoft.com** → **Users**, open a few staff and check that **Manager**, **Department** and **Office location** are filled in.
-2. The app uses **Office location** as the campus. If your campus is stored in another field, set `campusField` in `config.js` (step 4).
-3. If manager data is missing, forms go to the **Fallback approver** you set in the app (step 7). Fixing the data first saves a lot of re-routing.
+| Login | Who | What they can do |
+|---|---|---|
+| **Staff** | Everyone not listed below | Fill in forms (their name and campus are asked on each form) and follow their own forms |
+| **Campus manager** | People you add as *Campus manager* for YP, YS, BRP, BRS or ELC | See all forms from their campus; approve, reject, ask for more information or comment |
+| **ICT admin** | People you add as *Admin* | See and approve requests from all five campuses, change forms and approval routes, manage people. They don't submit forms. |
+
+A form goes to the manager of the **campus chosen on the form**: YS forms go only to the YS manager, YP forms only to the YP manager, and so on. If a campus has two managers, either one can approve. Both get the email.
 
 ## 2. Choose the SharePoint site
 
@@ -59,7 +63,7 @@ Approvals go to each person's **line manager**, read from their Microsoft profil
    | Permission | Why |
    |---|---|
    | `User.Read` | Sign in and read your own profile |
-   | `User.Read.All` | Look up each person's line manager, and the manager's manager |
+   | `User.Read.All` | Look up people's names (and line managers, if a form's route uses them) |
    | `Sites.ReadWrite.All` | Read and save forms in the SharePoint lists |
    | `Sites.Manage.All` | Used once, to create the lists in step 6 |
    | `Mail.Send` | Send approval emails from the signed-in person's mailbox |
@@ -98,30 +102,28 @@ Commit the change. The site redeploys by itself in a minute or two.
 
 As Admin, open **People & settings**:
 
-- **Campuses:** list them exactly as they appear in Entra ID (Office location).
-- **Roles:** add the people who approve by role, with their campus or **All**:
+- **Campuses:** YP, YS, BRP, BRS and ELC are already set up.
+- **Roles:** add each campus manager with role **Campus manager** and their campus. Add any other ICT admins with role **Admin** and campus **All**.
 
   | Role | Used for |
   |---|---|
-  | Admin | Everything: dashboard, forms, workflows, settings, reassigning approvals |
-  | Leadership | Read-only dashboard for their campus (or All) |
-  | Campus Principal | Second approval on high-severity incidents and excursions |
-  | WHS Officer, Business Manager | WHS hazard and injury reports |
-  | People and Culture, ICT, Facilities | Staff declarations, IT and facilities requests |
-  | Fallback approver | Gets a form when no line manager or role holder is found |
+  | Campus manager | Gets and approves every form from their campus |
+  | Admin | ICT admin login: all campuses, forms, workflows, people |
+  | Leadership | Optional read-only view of a campus's requests |
+  | Fallback approver | Gets a form if its campus has no manager set yet |
 
-  You can make up new role names. Use them in a form's approval route.
+  You can make up extra role names for special approvals, such as WHS Officer, and add them as a step in a form's route.
 
 Then open **Forms & workflows** to change the starter forms or add your own:
 
 - **Fields:** short or long text, choice, date, date and time, number, yes/no, or an attachment.
-- **Approval route:** each step is the line manager, the line manager's manager, a role, or a named person. A step can run only when an answer matches, for example *only if Severity is High*.
+- **Approval route:** all six starter forms go to the **Campus manager**. You can add more steps: another role (for example WHS Officer), a named person, or the person's line manager from Entra ID. A step can run only when an answer matches, for example *only if Severity is High*.
 
 ## 8. Lock down the lists (strongly recommended)
 
 Incident reports can hold sensitive student information. Out of the box, any site member could open the lists in SharePoint and read every item. To stop that:
 
-1. Create a SharePoint group on the site called **Staff Forms approvers**. Add every line manager, every role holder from step 7, Leadership and ICT.
+1. Create a SharePoint group on the site called **Staff Forms approvers**. Add every campus manager, every other role holder from step 7, and ICT.
 2. Open **StaffFormSubmissions** → **List settings** → **Permissions for this list** → **Stop inheriting permissions**:
    - Members (all staff): **Contribute**
    - Staff Forms approvers: **Design** (lets them see and update forms that other people submitted)
@@ -142,7 +144,7 @@ Send staff the URL, or add it as a website tab in a staff Teams channel. Approva
 ## Good to know
 
 - **How approvals arrive:** when a form is submitted, the app emails the approver from the submitter's mailbox, with a link. Approvers can also open **To approve** at any time; the number on the tab shows what's waiting.
-- **Absences:** an Admin can open any open form on the **Dashboard** and **Reassign** it to someone else. That change is recorded in the history.
+- **Absences:** an ICT admin can approve any campus's forms directly, or open a form under **All requests** and **Reassign** it to someone else. Both are recorded in the history.
 - **Overdue forms:** the Dashboard flags anything waiting longer than the number of days set in settings (3 by default). The app has no server, so it can't send reminders on its own. To add automatic reminders, a Power Automate flow can read `StaffFormSubmissions` daily and email approvers whose items have **Status** = Pending. That uses only standard connectors.
 - **Audit trail:** every action is written to the form's history inside the item. SharePoint also keeps version history for each item, showing who changed what and when, including any change made outside the app.
 - **Reporting:** the Dashboard downloads a CSV for Excel. The list also has plain columns (Status, FormName, Campus, Department, SubmittedBy, SubmitterEmail, ApproverEmail, SubmittedOn), so it can be connected to **Power BI** or filtered in SharePoint.
@@ -152,4 +154,4 @@ Send staff the URL, or add it as a website tab in a staff Teams channel. Approva
   - **AADSTS50011, redirect URI mismatch:** the redirect URI in Entra must exactly match the website address, including `https://` and the slash on the end.
   - **"Need admin approval":** admin consent wasn't granted in step 4.5.
   - **"Your account doesn't have access":** the person isn't a member of the SharePoint site from step 2.
-  - **Forms going to the fallback approver:** that person's Manager field in Entra ID is empty.
+  - **Forms going to the fallback approver:** no Campus manager is set for that campus in People & settings.

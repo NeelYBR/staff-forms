@@ -108,7 +108,7 @@ const st=s=>`<span class="st ${h(s)}">${h(STL[s]||s)}</span>`;
 
 /* ---------- defaults ---------- */
 const FIELD_TYPES={text:'Short text',textarea:'Long text',select:'Choice',date:'Date',datetime:'Date and time',number:'Number',yesno:'Yes / no',file:'Attachment'};
-const STEP_TYPES={manager:'Submitter’s line manager (Entra ID)',manager2:'Line manager’s manager (Entra ID)',role:'Person in a role (same campus)',person:'A named person'};
+const STEP_TYPES={manager:'Submitter’s line manager (Entra ID)',manager2:'Line manager’s manager (Entra ID)',role:'Campus manager or another role (same campus)',person:'A named person'};
 const DEFAULT_FORMS=[
  {id:'student_incident',name:'Student incident report',desc:'Injury, behaviour, bullying, property damage or a child safety concern involving a student.',active:true,summary:'what_happened',fields:[
   {k:'when',l:'Date and time of incident',t:'datetime',req:true},{k:'location',l:'Location',t:'text',req:true},
@@ -116,41 +116,47 @@ const DEFAULT_FORMS=[
   {k:'severity',l:'Severity',t:'select',req:true,o:['Low','Medium','High']},{k:'students',l:'Students involved (name and year level)',t:'text',req:true},
   {k:'what_happened',l:'What happened',t:'textarea',req:true},{k:'action',l:'Immediate action taken',t:'textarea',req:true},
   {k:'parent_contacted',l:'Parent or guardian contacted?',t:'yesno',req:true},{k:'attachment',l:'Photo or document',t:'file'}],
-  steps:[{type:'manager'},{type:'role',role:'Campus Principal',if:{k:'severity',v:'High'}}]},
+  steps:[{type:'role',role:'Campus manager'}]},
  {id:'whs_hazard',name:'WHS hazard or injury report',desc:'A hazard, near miss or staff injury at work.',active:true,summary:'description',fields:[
   {k:'when',l:'Date and time',t:'datetime',req:true},{k:'location',l:'Location',t:'text',req:true},
   {k:'type',l:'Type',t:'select',req:true,o:['Hazard','Near miss','Staff injury','Visitor injury']},
   {k:'description',l:'Describe the hazard or injury',t:'textarea',req:true},{k:'lost_time',l:'Time off work needed?',t:'yesno'},{k:'attachment',l:'Photo',t:'file'}],
-  steps:[{type:'manager'},{type:'role',role:'WHS Officer'},{type:'role',role:'Business Manager',if:{k:'lost_time',v:'Yes'}}]},
+  steps:[{type:'role',role:'Campus manager'}]},
  {id:'excursion',name:'Excursion compliance checklist',desc:'Risk assessment and approvals for an excursion or camp.',active:true,summary:'destination',fields:[
   {k:'destination',l:'Destination and activity',t:'text',req:true},{k:'date',l:'Date',t:'date',req:true},{k:'students',l:'Number of students',t:'number',req:true},
   {k:'ratio',l:'Staff-to-student ratio meets policy?',t:'yesno',req:true},{k:'risk',l:'Key risks and controls',t:'textarea',req:true},{k:'attachment',l:'Risk assessment',t:'file'}],
-  steps:[{type:'manager'},{type:'role',role:'Campus Principal'}]},
+  steps:[{type:'role',role:'Campus manager'}]},
  {id:'staff_declaration',name:'Staff declaration',desc:'Annual acknowledgements such as the Child Safety Code of Conduct.',active:true,summary:'declaration',fields:[
   {k:'declaration',l:'Declaration',t:'select',req:true,o:['Child Safety Code of Conduct','ICT Acceptable Use','Conflict of interest','WWCC details current']},
   {k:'agree',l:'I have read and agree to this declaration',t:'yesno',req:true},{k:'notes',l:'Notes',t:'textarea'}],
-  steps:[{type:'role',role:'People and Culture'}]},
+  steps:[{type:'role',role:'Campus manager'}]},
  {id:'it_request',name:'IT request',desc:'Equipment, software, access or a repair.',active:true,summary:'request',fields:[
   {k:'request',l:'What do you need?',t:'textarea',req:true},{k:'category',l:'Category',t:'select',req:true,o:['Hardware','Software','Account or access','Repair','Other']},
   {k:'cost',l:'Estimated cost (AU$, if known)',t:'number'},{k:'needed_by',l:'Needed by',t:'date'}],
-  steps:[{type:'role',role:'ICT'}]},
+  steps:[{type:'role',role:'Campus manager'}]},
  {id:'facilities',name:'Facilities request',desc:'Maintenance, cleaning or room set-up.',active:true,summary:'request',fields:[
   {k:'location',l:'Location',t:'text',req:true},{k:'request',l:'What needs doing?',t:'textarea',req:true},{k:'urgent',l:'Is it urgent or a safety issue?',t:'yesno'},{k:'attachment',l:'Photo',t:'file'}],
-  steps:[{type:'role',role:'Facilities'}]}
+  steps:[{type:'role',role:'Campus manager'}]}
 ];
-const DEFCFG={roles:[],campuses:['Main campus'],overdueDays:3};
-const ROLE_SUGGEST=['Admin','Leadership','Campus Principal','WHS Officer','Business Manager','People and Culture','ICT','Facilities','Fallback approver'];
+const CAMPUSES=['YP','YS','BRP','BRS','ELC'];
+const DEFCFG={roles:[],campuses:CAMPUSES.slice(),overdueDays:3};
+const ROLE_SUGGEST=['Campus manager','Admin','Leadership','Campus Principal','WHS Officer','Business Manager','People and Culture','ICT','Facilities','Fallback approver'];
 
 /* ---------- state ---------- */
 const CONF=window.SF_CONFIG||{};
 const S={demo:false,loaded:false,me:null,subs:[],forms:[],cfg:clone(DEFCFG),view:'new',formId:null,sel:null,editing:null,F:{campus:'',dept:'',form:'',status:'',from:'',to:'',q:''}};
 const isAdmin=()=>S.cfg.roles.some(r=>r.role==='Admin'&&lc(r.email)===S.me.email);
-const leaderCampuses=()=>S.cfg.roles.filter(r=>r.role==='Leadership'&&lc(r.email)===S.me.email).map(r=>r.campus||'All');
+const holds=(role,campus)=>S.cfg.roles.some(r=>r.role===role&&lc(r.email)===S.me.email&&(!campus||!r.campus||r.campus==='All'||r.campus===campus));
+const managerCampuses=()=>S.cfg.roles.filter(r=>r.role==='Campus manager'&&lc(r.email)===S.me.email).map(r=>r.campus||'All');
+const myRole=()=>isAdmin()?'admin':managerCampuses().length?'manager':'staff';
+const ROLE_NAME={admin:'ICT admin',manager:'Campus manager',staff:'Staff'};
+const leaderCampuses=()=>S.cfg.roles.filter(r=>(r.role==='Leadership'||r.role==='Campus manager')&&lc(r.email)===S.me.email).map(r=>r.campus||'All');
 const canDash=()=>isAdmin()||leaderCampuses().length>0;
 const cur=s=>s.route&&s.route[s.step];
 const mine=()=>S.subs.filter(s=>s.by.email===S.me.email);
-const toApprove=()=>S.subs.filter(s=>s.status==='Pending'&&cur(s)&&cur(s).email===S.me.email);
-const decided=()=>S.subs.filter(s=>(s.hist||[]).some(x=>x.by===S.me.email&&/^(Approved|Rejected|Asked)/.test(x.what))&&!(s.status==='Pending'&&cur(s)?.email===S.me.email));
+const canAct=s=>s.status==='Pending'&&!!cur(s)&&(isAdmin()||cur(s).email===S.me.email||(!!cur(s).role&&holds(cur(s).role,s.campus)));
+const toApprove=()=>S.subs.filter(canAct);
+const decided=()=>S.subs.filter(s=>(s.hist||[]).some(x=>x.by===S.me.email&&/^(Approved|Rejected|Asked)/.test(x.what))&&!canAct(s));
 const visibleInDash=()=>{if(isAdmin())return S.subs;const c=leaderCampuses();return c.includes('All')?S.subs:S.subs.filter(s=>c.includes(s.campus))};
 const roleHolder=(role,campus)=>{const r=S.cfg.roles.filter(x=>x.role===role);const p=r.find(x=>x.campus===campus)||r.find(x=>!x.campus||x.campus==='All');return p?{email:lc(p.email),name:p.name||p.email}:null};
 
@@ -194,45 +200,58 @@ async function delItem(k,id){const iid=IDS[k][id];if(iid){await gx('DELETE',`${l
 
 /* ---------- preview directory (used only when config.js is empty) ---------- */
 const DEMO_PEOPLE=[
- {email:'alex.morgan@example.edu.au',name:'Alex Morgan',title:'Teacher',campus:'North',dept:'Science',mgr:'sarah.nguyen@example.edu.au'},
- {email:'priya.shah@example.edu.au',name:'Priya Shah',title:'Teacher',campus:'South',dept:'English',mgr:'tom.riley@example.edu.au'},
- {email:'sarah.nguyen@example.edu.au',name:'Sarah Nguyen',title:'Head of Science',campus:'North',dept:'Science',mgr:'david.okafor@example.edu.au'},
- {email:'tom.riley@example.edu.au',name:'Tom Riley',title:'Head of English',campus:'South',dept:'English',mgr:'grace.liu@example.edu.au'},
- {email:'david.okafor@example.edu.au',name:'David Okafor',title:'Principal, North campus',campus:'North',dept:'Leadership'},
- {email:'grace.liu@example.edu.au',name:'Grace Liu',title:'Principal, South campus',campus:'South',dept:'Leadership'},
- {email:'jordan.ellis@example.edu.au',name:'Jordan Ellis',title:'ICT Systems Administrator',campus:'North',dept:'ICT'}];
+ {email:'alex.morgan@example.edu.au',name:'Alex Morgan',campus:'YP',dept:'Science'},{email:'hannah.levi@example.edu.au',name:'Hannah Levi',campus:'YP',dept:'English'},
+ {email:'priya.shah@example.edu.au',name:'Priya Shah',campus:'YS',dept:'Mathematics'},{email:'daniel.cohen@example.edu.au',name:'Daniel Cohen',campus:'YS',dept:'HPE'},
+ {email:'sophie.klein@example.edu.au',name:'Sophie Klein',campus:'BRP',dept:'Primary'},{email:'ben.carter@example.edu.au',name:'Ben Carter',campus:'BRS',dept:'Science'},
+ {email:'mia.fraser@example.edu.au',name:'Mia Fraser',campus:'ELC',dept:'Early learning'},
+ {email:'sarah.nguyen@example.edu.au',name:'Sarah Nguyen',campus:'YP'},{email:'tom.riley@example.edu.au',name:'Tom Riley',campus:'YS'},
+ {email:'rachel.gold@example.edu.au',name:'Rachel Gold',campus:'BRP'},{email:'david.okafor@example.edu.au',name:'David Okafor',campus:'BRS'},
+ {email:'grace.liu@example.edu.au',name:'Grace Liu',campus:'ELC'},{email:'jordan.ellis@example.edu.au',name:'Jordan Ellis',campus:'',dept:'ICT'}];
 const person=e=>DEMO_PEOPLE.find(p=>p.email===lc(e));
-const DEMO_CFG={campuses:['North','South'],overdueDays:3,roles:[
- {email:'jordan.ellis@example.edu.au',name:'Jordan Ellis',role:'Admin',campus:'All'},{email:'jordan.ellis@example.edu.au',name:'Jordan Ellis',role:'ICT',campus:'All'},
- {email:'david.okafor@example.edu.au',name:'David Okafor',role:'Leadership',campus:'North'},{email:'david.okafor@example.edu.au',name:'David Okafor',role:'Campus Principal',campus:'North'},
- {email:'grace.liu@example.edu.au',name:'Grace Liu',role:'Leadership',campus:'South'},{email:'grace.liu@example.edu.au',name:'Grace Liu',role:'Campus Principal',campus:'South'},
- {email:'grace.liu@example.edu.au',name:'Grace Liu',role:'WHS Officer',campus:'All'},{email:'david.okafor@example.edu.au',name:'David Okafor',role:'People and Culture',campus:'All'},
- {email:'jordan.ellis@example.edu.au',name:'Jordan Ellis',role:'Facilities',campus:'All'},{email:'grace.liu@example.edu.au',name:'Grace Liu',role:'Business Manager',campus:'All'}]};
+const DEMO_CFG={campuses:CAMPUSES.slice(),overdueDays:3,roles:[
+ {email:'jordan.ellis@example.edu.au',name:'Jordan Ellis',role:'Admin',campus:'All'},
+ ...[['sarah.nguyen','Sarah Nguyen','YP'],['tom.riley','Tom Riley','YS'],['rachel.gold','Rachel Gold','BRP'],['david.okafor','David Okafor','BRS'],['grace.liu','Grace Liu','ELC']].map(([e,n,c])=>({email:e+'@example.edu.au',name:n,role:'Campus manager',campus:c}))]};
+const DEMO_STAFF=DEMO_PEOPLE.slice(0,7);
 function demoData(){
  let seed=11;const rnd=()=>(seed=(seed*9301+49297)%233280)/233280,pick=a=>a[Math.floor(rnd()*a.length)];
- const staff=DEMO_PEOPLE.filter(p=>p.mgr),out=[];
+ const out=[];
  const texts={student_incident:['Student cut hand on broken glassware in lab','Verbal altercation between two Year 8 students','Student fell on wet stairs near the gym'],whs_hazard:['Loose carpet at library entrance','Leaking roof in staff room'],excursion:['Year 9 visit to Melbourne Museum','Year 7 camp at Phillip Island'],staff_declaration:['Child Safety Code of Conduct'],it_request:['Replace cracked laptop screen','Access to timetable software'],facilities:['Broken blind in room S12','Set up hall for assembly']};
- for(let i=0;i<34;i++){
-  const p=pick(staff),f=pick(DEFAULT_FORMS);const d=new Date();d.setDate(d.getDate()-Math.floor(rnd()*60)-1);d.setHours(9,10+i);
+ for(let i=0;i<40;i++){
+  const p=pick(DEMO_STAFF),f=pick(DEFAULT_FORMS);const d=new Date();d.setDate(d.getDate()-Math.floor(rnd()*60)-1);d.setHours(9,10+i);
   const s={id:'SF-'+(1001+i),formId:f.id,formName:f.name,campus:p.campus,dept:p.dept,by:{email:p.email,name:p.name},at:d.toISOString(),ans:{},files:[],summary:pick(texts[f.id]),step:0,hist:[]};
   if(f.id==='student_incident')s.ans={severity:pick(['Low','Medium','High']),location:'Science lab S12',what_happened:s.summary};
-  s.route=routeDemo(f,s.ans,p);
-  s.hist.push({at:s.at,by:p.email,name:p.name,what:'Submitted'},{at:s.at,by:'system',name:'System',what:'Sent to '+s.route[0].name+' for approval'});
-  const r=i<5?'Pending':pick(['Approved','Approved','Approved','Rejected','Pending','Info']);
-  const a=new Date(d);a.setHours(15);
-  if(r==='Pending'||r==='Info'){s.status=r;if(r==='Info')s.hist.push({at:a.toISOString(),by:s.route[0].email,name:s.route[0].name,what:'Asked for more information',note:'Please add the names of any witnesses.'})}
-  else{s.status=r;s.route.forEach((x,j)=>{x.status=r==='Approved'?'approved':j===0?'rejected':'waiting'});s.step=r==='Approved'?s.route.length:0;
-   s.hist.push({at:a.toISOString(),by:s.route[0].email,name:s.route[0].name,what:r,note:r==='Rejected'?'This duplicates an earlier report.':''})}
+  const m=DEMO_CFG.roles.find(r=>r.role==='Campus manager'&&r.campus===p.campus);
+  s.route=[{label:'Campus manager',email:m.email,name:m.name,status:'waiting',role:'Campus manager'}];
+  s.hist.push({at:s.at,by:p.email,name:p.name,what:'Submitted'},{at:s.at,by:'system',name:'System',what:`Sent to ${m.name} (${p.campus} campus manager) for approval`});
+  const r=i<7?'Pending':pick(['Approved','Approved','Approved','Rejected','Pending','Info']);
+  const a=new Date(d);a.setHours(15);s.status=r;
+  if(r==='Info')s.hist.push({at:a.toISOString(),by:m.email,name:m.name,what:'Asked for more information',note:'Please add the names of any witnesses.'});
+  if(r==='Approved'||r==='Rejected'){s.route[0].status=r.toLowerCase();s.step=r==='Approved'?1:0;s.hist.push({at:a.toISOString(),by:m.email,name:m.name,what:r,note:r==='Rejected'?'This duplicates an earlier report.':''})}
   out.push(s)}
  return out.sort((a,b)=>b.at.localeCompare(a.at))}
-function routeDemo(f,ans,p){
- const out=[];for(const stp of f.steps){if(stp.if&&stp.if.k&&String(ans[stp.if.k]??'')!==String(stp.if.v))continue;
-  let x=null;if(stp.type==='manager')x=person(p.mgr);else if(stp.type==='manager2')x=person(person(p.mgr)?.mgr);
-  else if(stp.type==='role'){const r=DEMO_CFG.roles.filter(y=>y.role===stp.role);const y=r.find(z=>z.campus===p.campus)||r.find(z=>z.campus==='All');x=y&&{email:y.email,name:y.name}}
-  else if(stp.type==='person')x={email:lc(stp.email),name:stp.email};
-  if(x&&!(out.length&&out[out.length-1].email===x.email))out.push({label:stepLabel(stp),email:x.email,name:x.name,status:'waiting'})}
- return out}
-function saveDemo(){if(!S.demo)return;try{localStorage.setItem('sf_demo',JSON.stringify({subs:S.subs,forms:S.forms,cfg:S.cfg}))}catch(e){}}
+function vLogin(){
+ const mgrs=DEMO_CFG.roles.filter(r=>r.role==='Campus manager');
+ return `<h1>Sign in</h1><p class="mute" style="max-width:68ch">Choose how you’re signing in. In the live app everyone uses their school Microsoft account, and ICT sets who is a campus manager or admin.</p>
+ <div class="picks" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr))">
+  <form class="card" id="lg_staff"><h2>Staff</h2><p class="note">Fill in and submit forms.</p>
+   <label><span class="req">Your name</span><input id="lg_name" list="lg_names" required autocomplete="name"></label><datalist id="lg_names">${DEMO_STAFF.map(p=>`<option value="${h(p.name)}">`).join('')}</datalist>
+   <label><span class="req">Your campus</span><select id="lg_campus" required><option value="">Choose…</option>${S.cfg.campuses.map(c=>`<option>${h(c)}</option>`).join('')}</select></label>
+   <button class="btn primary" type="submit">Sign in as staff</button><p class="bad" id="lg_err" role="alert"></p></form>
+  <form class="card" id="lg_mgr"><h2>Campus manager</h2><p class="note">Review and approve forms from your campus.</p>
+   <label>Campus<select id="lg_m">${mgrs.map(r=>`<option value="${h(r.email)}">${h(r.campus)} — ${h(r.name)}</option>`).join('')}</select></label>
+   <button class="btn primary" type="submit">Sign in as manager</button></form>
+  <form class="card" id="lg_admin"><h2>ICT admin</h2><p class="note">See and approve requests from all five campuses, and manage forms and people.</p>
+   <button class="btn primary" type="submit">Sign in as ICT admin</button></form>
+ </div>`}
+function loginEvents(){
+ const done=p=>{setMe(p);S.view='';S.sel=null;render();window.scrollTo(0,0)};
+ $('#lg_staff').onsubmit=e=>{e.preventDefault();const n=$('#lg_name').value.trim(),c=$('#lg_campus').value;
+  if(!n||!c){$('#lg_err').textContent='Enter your name and choose your campus.';return}
+  const known=DEMO_STAFF.find(p=>lc(p.name)===lc(n));done(known?{...known,campus:c}:{email:slug(n).replace(/_/g,'.')+'@example.edu.au',name:n,campus:c})};
+ $('#lg_mgr').onsubmit=e=>{e.preventDefault();done(person($('#lg_m').value))};
+ $('#lg_admin').onsubmit=e=>{e.preventDefault();done(person('jordan.ellis@example.edu.au'))}}
+function saveDemo()
+{if(!S.demo)return;try{localStorage.setItem('sf_demo2',JSON.stringify({subs:S.subs,forms:S.forms,cfg:S.cfg}))}catch(e){}}
 
 /* ---------- store: one API whether we're on Microsoft 365 or in the preview ---------- */
 const local=(arr,o)=>{const i=S[arr].findIndex(x=>x.id===o.id);if(i<0)S[arr].unshift(clone(o));else S[arr][i]=clone(o)};
@@ -278,21 +297,24 @@ async function resolveRoute(f,ans,campus){
   if(!p){p=roleHolder('Fallback approver',campus)||roleHolder('Admin',campus);if(p)p={...p,fallback:label}}
   if(!p)continue;
   if(out.length&&out[out.length-1].email===p.email)continue;
-  out.push({label:p.fallback?label+' (not found — sent to fallback)':label,email:p.email,name:p.name,status:'waiting'})}
+  out.push({label:p.fallback?label+' (not found — sent to fallback)':label,email:p.email,name:p.name,status:'waiting',...(stp.type==='role'&&!p.fallback?{role:stp.role}:{})})}
  return out}
 const appLink=id=>location.origin+location.pathname+'#sub='+encodeURIComponent(id);
 const mailBody=(s,line)=>`<p>${h(line)}</p><p><b>${h(s.formName)} ${h(s.id)}</b><br>${h(s.summary||'')}<br>Submitted by ${h(s.by.name)}, ${h(s.campus)}</p><p><a href="${h(appLink(s.id))}">Open it in Staff Forms</a></p>`;
-async function notifyCurrent(s){const c=cur(s);if(c)await store.mail(c.email,`Approval needed: ${s.formName} ${s.id}`,mailBody(s,`${s.by.name} has submitted a form that needs your approval.`))}
+async function notifyCurrent(s){const c=cur(s);if(!c)return;
+ const to=[...new Set([c.email,...(c.role?S.cfg.roles.filter(r=>r.role===c.role&&(r.campus===s.campus||r.campus==='All'||!r.campus)).map(r=>lc(r.email)):[])])];
+ for(const e of to)await store.mail(e,`Approval needed: ${s.formName} ${s.id}`,mailBody(s,`${s.by.name} has submitted a form that needs your approval.`))}
 async function act(id,action,note){
  const s=await store.freshSub(id);if(!s)throw new Error('That form wasn’t found. It may have been deleted.');
  const me=S.me,now=new Date().toISOString(),c=cur(s);
  const mustBeApprover=['approve','reject','info'].includes(action);
- if(mustBeApprover&&!(s.status==='Pending'&&c&&c.email===me.email))throw new Error('Someone else has already acted on this form. It has been refreshed.');
- if(action==='approve'){c.status='approved';s.hist.push({at:now,by:me.email,name:me.name,what:'Approved'+(s.route.length>1?` (${c.label})`:''),note});s.step++;
+ if(mustBeApprover&&!canAct(s))throw new Error('Someone else has already acted on this form. It has been refreshed.');
+ const as=isAdmin()&&c&&c.email!==me.email&&!(c.role&&holds(c.role,s.campus))?' (as ICT admin)':'';
+ if(action==='approve'){c.status='approved';s.hist.push({at:now,by:me.email,name:me.name,what:'Approved'+(s.route.length>1?` (${c.label})`:'')+as,note});s.step++;
   if(s.step<s.route.length){s.hist.push({at:now,by:'system',name:'System',what:'Sent to '+cur(s).name+' for the next approval'});await store.saveSub(s);await notifyCurrent(s)}
   else{s.status='Approved';s.hist.push({at:now,by:'system',name:'System',what:'Fully approved and stored'});await store.saveSub(s);await store.mail(s.by.email,`Approved: ${s.formName} ${s.id}`,mailBody(s,'Your form has been approved.'))}}
- else if(action==='reject'){c.status='rejected';s.status='Rejected';s.hist.push({at:now,by:me.email,name:me.name,what:'Rejected',note});await store.saveSub(s);await store.mail(s.by.email,`Not approved: ${s.formName} ${s.id}`,mailBody(s,`${me.name} did not approve your form: ${note}`))}
- else if(action==='info'){s.status='Info';s.hist.push({at:now,by:me.email,name:me.name,what:'Asked for more information',note});await store.saveSub(s);await store.mail(s.by.email,`More information needed: ${s.formName} ${s.id}`,mailBody(s,`${me.name} asked: ${note}`))}
+ else if(action==='reject'){c.status='rejected';s.status='Rejected';s.hist.push({at:now,by:me.email,name:me.name,what:'Rejected'+as,note});await store.saveSub(s);await store.mail(s.by.email,`Not approved: ${s.formName} ${s.id}`,mailBody(s,`${me.name} did not approve your form: ${note}`))}
+ else if(action==='info'){s.status='Info';s.hist.push({at:now,by:me.email,name:me.name,what:'Asked for more information'+as,note});await store.saveSub(s);await store.mail(s.by.email,`More information needed: ${s.formName} ${s.id}`,mailBody(s,`${me.name} asked: ${note}`))}
  else if(action==='respond'){if(s.by.email!==me.email||s.status!=='Info')throw new Error('This form is no longer waiting for your reply.');s.status='Pending';s.hist.push({at:now,by:me.email,name:me.name,what:'Replied',note});await store.saveSub(s);await notifyCurrent(s)}
  else if(action==='withdraw'){if(s.by.email!==me.email||!['Pending','Info'].includes(s.status))throw new Error('This form can no longer be withdrawn.');s.status='Withdrawn';s.hist.push({at:now,by:me.email,name:me.name,what:'Withdrawn',note});await store.saveSub(s)}
  else if(action==='comment'){s.hist.push({at:now,by:me.email,name:me.name,what:'Comment',note});await store.saveSub(s)}
@@ -302,25 +324,27 @@ async function act(id,action,note){
 
 /* ---------- navigation ---------- */
 function navItems(){
- const n=[['new','New form'],['mine','My forms'],['approve','To approve',toApprove().length]];
- if(canDash())n.push(['dash','Dashboard']);
- if(isAdmin())n.push(['forms','Forms & workflows'],['settings','People & settings']);
+ const r=myRole(),n=[];
+ if(r==='staff'){n.push(['new','New form'],['mine','My forms']);if(toApprove().length||decided().length)n.push(['approve','To approve',toApprove().length]);if(canDash())n.push(['dash','Dashboard'])}
+ else if(r==='manager')n.push(['approve','To approve',toApprove().length],['dash','My campus requests']);
+ else n.push(['approve','To approve',toApprove().length],['dash','All requests'],['forms','Forms & workflows'],['settings','People & settings']);
  return n}
 function go(v,extra){S.view=v;Object.assign(S,extra||{});render();window.scrollTo(0,0)}
 function whoLine(){
  if(!S.me){$('#who').textContent='';return}
- if(S.demo){$('#who').innerHTML=`Preview with sample data · viewing as <select id="persona" aria-label="View as">${DEMO_PEOPLE.map(p=>`<option value="${h(p.email)}" ${p.email===S.me.email?'selected':''}>${h(p.name)} — ${h(p.title)}</option>`).join('')}</select> <button id="reset">Reset sample data</button>`;
-  $('#persona').onchange=e=>{setMe(person(e.target.value));go(S.view==='forms'||S.view==='settings'||S.view==='dash'?'new':S.view)};
-  $('#reset').onclick=()=>{try{localStorage.removeItem('sf_demo')}catch(e){}location.reload()};return}
- $('#who').innerHTML=`Signed in as ${h(S.me.name)}${S.me.campus?' · '+h(S.me.campus):''} <button id="so">Sign out</button>`;
+ if(S.demo){$('#who').innerHTML=`Preview · signed in as ${h(S.me.name)} · ${h(ROLE_NAME[myRole()])}${myRole()==='manager'?' ('+h(managerCampuses().join(', '))+')':''} <button id="so">Sign out</button> <button id="reset">Reset sample data</button>`;
+  $('#so').onclick=()=>{S.me=null;S.sel=null;S.view='';render()};
+  $('#reset').onclick=()=>{try{localStorage.removeItem('sf_demo2')}catch(e){}location.reload()};return}
+ $('#who').innerHTML=`Signed in as ${h(S.me.name)} · ${h(ROLE_NAME[myRole()])}${myRole()==='manager'?' ('+h(managerCampuses().join(', '))+')':''} <button id="so">Sign out</button>`;
  $('#so').onclick=()=>MS.pca.logoutRedirect({account:MS.account})}
 function render(){
  whoLine();
  const items=S.me&&S.loaded?navItems():[];
- if(!items.some(i=>i[0]===S.view)&&S.view!=='fill'&&S.view!=='edit')S.view='new';
+ if(S.me&&S.loaded&&!items.some(i=>i[0]===S.view)&&!(S.view==='fill'&&myRole()==='staff')&&!(S.view==='edit'&&isAdmin()))S.view=items[0][0];
  const navv=S.view==='fill'?'new':S.view==='edit'?'forms':S.view;
  $('#nav').innerHTML=items.map(([k,l,b])=>`<a href="#${k}" data-nav="${k}" ${k===navv?'aria-current="page"':''}>${h(l)}${b?`<span class="badge">${b}</span>`:''}</a>`).join('');
  if(!S.loaded)return;
+ if(!S.me){$('#main').innerHTML=vLogin();loginEvents();return}
  const V={new:vNew,fill:vFill,mine:vMine,approve:vApprove,dash:vDash,forms:vForms,edit:vEdit,settings:vSettings}[S.view];
  $('#main').innerHTML=V();
  after()}
@@ -345,13 +369,14 @@ function vFill(){
  const camps=S.cfg.campuses||[];
  return `<a href="#new" data-nav="new" class="mute">← All forms</a><h1 style="margin-top:10px">${h(f.name)}</h1><p class="mute" style="max-width:66ch">${h(f.desc||'')}</p>
  <form id="fillform" class="grid2" novalidate><div>
-  <div class="row"><label><span class="req">Campus</span><select id="f__campus" required>${camps.map(c=>`<option ${c===S.me.campus?'selected':''}>${h(c)}</option>`).join('')}${S.me.campus&&!camps.includes(S.me.campus)?`<option selected>${h(S.me.campus)}</option>`:''}</select></label>
+  <div class="row"><label><span class="req">Your name</span><input id="f__name" value="${h(S.me.name)}" required autocomplete="name"></label>
+  <label><span class="req">Campus</span><select id="f__campus" required><option value="">Choose…</option>${camps.map(c=>`<option ${c===S.me.campus?'selected':''}>${h(c)}</option>`).join('')}${S.me.campus&&!camps.includes(S.me.campus)?`<option selected>${h(S.me.campus)}</option>`:''}</select></label>
   <label>Department<input id="f__dept" value="${h(S.me.dept||'')}"></label></div>
   <div class="row">${f.fields.map(fd=>fieldInput(fd,'')).join('')}</div>
   <p class="bad" id="ferr" role="alert"></p>
   <div class="btns"><button class="btn primary" type="submit" id="fsub">Submit</button><button class="btn" type="button" data-nav="new">Cancel</button></div></div>
-  <aside class="card"><h3>Who approves this</h3><ol style="padding-left:20px;margin:0">${f.steps.length?f.steps.map(x=>`<li>${h(stepLabel(x))}${x.if&&x.if.k?` <span class="note">— only when “${h((f.fields.find(q=>q.k===x.if.k)||{}).l||x.if.k)}” is ${h(x.if.v)}</span>`:''}</li>`).join(''):'<li>No approval needed — it’s recorded straight away.</li>'}</ol>
-  <p class="note">Line managers come from your Microsoft profile. If yours is missing or wrong, ask ICT to update it.</p></aside>
+  <aside class="card"><h3>Who approves this</h3><p id="whoapp" class="note"></p><ol style="padding-left:20px;margin:0">${f.steps.length?f.steps.map(x=>`<li>${h(stepLabel(x))}${x.if&&x.if.k?` <span class="note">— only when “${h((f.fields.find(q=>q.k===x.if.k)||{}).l||x.if.k)}” is ${h(x.if.v)}</span>`:''}</li>`).join(''):'<li>No approval needed — it’s recorded straight away.</li>'}</ol>
+  <p class="note">Forms go to the manager of the campus you choose.</p></aside>
  </form>`}
 function subTable(list,cols){
  if(!list.length)return '<p class="mute">Nothing here yet.</p>';
@@ -365,7 +390,7 @@ function detail(s,mode){
  const answers=fields.filter(fd=>fd.t!=='file'&&s.ans&&s.ans[fd.k]!==undefined&&s.ans[fd.k]!=='').map(fd=>`<dt>${h(fd.l)}</dt><dd>${h(fd.t==='datetime'?ftime(s.ans[fd.k]):fd.t==='date'?fdate(s.ans[fd.k]):s.ans[fd.k])}</dd>`).join('');
  const files=(s.files||[]).map(x=>x.url?`<a href="${h(x.url)}" target="_blank" rel="noopener">${h(x.name)}</a>`:h(x.name)).join(', ');
  let actions='';
- if(mode==='approve'&&s.status==='Pending'&&c&&c.email===S.me.email)actions=`<label>Comment <span class="note">(required to reject or ask a question)</span><textarea id="anote"></textarea></label>
+ if(mode!=='mine'&&canAct(s))actions=`<label>Comment <span class="note">(required to reject or ask a question)</span><textarea id="anote"></textarea></label>
   <div class="btns"><button class="btn primary" data-act="approve">Approve</button><button class="btn" data-act="info">Ask for more information</button><button class="btn danger" data-act="reject">Reject</button></div>`;
  else if(s.by.email===S.me.email&&s.status==='Info')actions=`<label>Your reply<textarea id="anote"></textarea></label><div class="btns"><button class="btn primary" data-act="respond">Send reply</button><button class="btn" data-act="withdraw">Withdraw form</button></div>`;
  else if(s.by.email===S.me.email&&s.status==='Pending')actions=`<div class="btns"><button class="btn" data-act="withdraw">Withdraw form</button></div>`;
@@ -381,7 +406,7 @@ function vMine(){
  return `<h1>My forms</h1><div class="grid2"><div>${subTable(L,['id','form','date','with','status'])}</div><div class="card">${s?detail(s,'mine'):'<p class="mute">Select a form to see where it’s up to.</p>'}</div></div>`}
 function vApprove(){
  const L=toApprove(),D=decided(),s=S.subs.find(x=>x.id===S.sel&&(L.includes(x)||D.includes(x)));
- return `<h1>To approve</h1><div class="grid2"><div><h3>Waiting for you (${L.length})</h3>${subTable(L,['id','form','by','date','status'])}
+ return `<h1>To approve</h1><div class="grid2"><div><h3>${isAdmin()?'Waiting for approval — all campuses':'Waiting for you'} (${L.length})</h3>${subTable(L,['id','form','campus','by','date','status'])}
  <h3 style="margin-top:28px">You’ve dealt with</h3>${subTable(D.slice(0,50),['id','form','by','date','status'])}</div>
  <div class="card">${s?detail(s,'approve'):'<p class="mute">Select a form to review it.</p>'}</div></div>`}
 function filteredDash(){const F=S.F;return visibleInDash().filter(s=>(!F.campus||s.campus===F.campus)&&(!F.dept||s.dept===F.dept)&&(!F.form||s.formName===F.form)&&(!F.status||s.status===F.status)&&(!F.from||s.at.slice(0,10)>=F.from)&&(!F.to||s.at.slice(0,10)<=F.to)&&(!F.q||[s.id,s.summary,s.by.name,s.by.email,cur(s)?.name].join(' ').toLowerCase().includes(F.q.toLowerCase())))}
@@ -454,7 +479,8 @@ function after(){
  m.querySelectorAll('[data-fill]').forEach(b=>b.onclick=()=>go('fill',{formId:b.dataset.fill}));
  m.querySelectorAll('tr[data-open]').forEach(r=>{const o=()=>{S.sel=r.dataset.open;render();const t=$('#dsel')||(innerWidth<900&&$('.card h2'));if(t)t.scrollIntoView({behavior:'smooth',block:'start'})};r.onclick=o;r.onkeydown=e=>{if(e.key==='Enter')o()}});
  m.querySelectorAll('[data-act]').forEach(b=>b.onclick=()=>doAct(b));
- const ff=$('#fillform');if(ff)ff.onsubmit=submitForm;
+ const ff=$('#fillform');if(ff){ff.onsubmit=submitForm;const sh=()=>{const c=$('#f__campus').value,f=S.forms.find(x=>x.id===S.formId);const st=f&&f.steps.find(x=>x.type==='role');
+  const n=st?S.cfg.roles.filter(r=>r.role===st.role&&(r.campus===c||r.campus==='All')).map(r=>r.name||r.email):[];$('#whoapp').textContent=c?(n.length?`For ${c}: ${n.join(', ')}`:`No ${st?st.role:'approver'} is set for ${c} yet — it will go to the fallback approver.`):'Choose a campus to see who approves it.'};$('#f__campus').onchange=sh;sh()}
  m.querySelectorAll('[data-f]').forEach(i=>i.oninput=()=>{S.F[i.dataset.f]=i.value;const k=i.dataset.f,pos=i.selectionStart;render();const n=$(`[data-f="${k}"]`);n.focus();if(k==='q')try{n.setSelectionRange(pos,pos)}catch(e){}});
  if($('#csv'))$('#csv').onclick=()=>{const b=new Blob(['﻿'+csv()],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=`staff-forms-${ymd(new Date())}.csv`;document.body.appendChild(a);a.click();a.remove();toast('CSV downloaded. It opens in Excel.')};
  if($('#dclose'))$('#dclose').onclick=()=>{S.sel=null;render()};
@@ -477,15 +503,15 @@ async function submitForm(e){
  const ans={},missing=[],files=[];
  for(const fd of f.fields){const el=$('#f_'+fd.k);if(fd.t==='file'){if(el.files[0])files.push(el.files[0]);else if(fd.req)missing.push(fd.l);continue}
   const v=el.value.trim();if(fd.req&&!v)missing.push(fd.l);if(v)ans[fd.k]=v}
- const campus=$('#f__campus').value,dept=$('#f__dept').value.trim();
- if(!campus)missing.unshift('Campus');
+ const campus=$('#f__campus').value,dept=$('#f__dept').value.trim(),myName=$('#f__name').value.trim();
+ if(!campus)missing.unshift('Campus');if(!myName)missing.unshift('Your name');
  if(missing.length){err.textContent='Please fill in: '+missing.join(', ')+'.';return}
  const btn=$('#fsub');btn.disabled=true;btn.textContent='Submitting…';
  try{
   const now=new Date(),id='SF-'+now.getFullYear().toString().slice(2)+pad(now.getMonth()+1)+pad(now.getDate())+'-'+Math.random().toString(36).slice(2,6).toUpperCase();
   const route=await resolveRoute(f,ans,campus);
   const up=[];for(const x of files)up.push(await store.upload(id,x));
-  const s={id,formId:f.id,formName:f.name,campus,dept,by:{email:S.me.email,name:S.me.name},at:now.toISOString(),ans,files:up,summary:String(ans[f.summary]||Object.values(ans)[0]||'').slice(0,140),route,step:0,status:route.length?'Pending':'Approved',hist:[{at:now.toISOString(),by:S.me.email,name:S.me.name,what:'Submitted'}]};
+  const s={id,formId:f.id,formName:f.name,campus,dept,by:{email:S.me.email,name:myName},at:now.toISOString(),ans,files:up,summary:String(ans[f.summary]||Object.values(ans)[0]||'').slice(0,140),route,step:0,status:route.length?'Pending':'Approved',hist:[{at:now.toISOString(),by:S.me.email,name:myName,what:'Submitted'}]};
   s.hist.push({at:now.toISOString(),by:'system',name:'System',what:route.length?`Sent to ${route[0].name} (${route[0].label}) for approval`:'No approval needed — recorded'});
   await store.saveSub(s);await notifyCurrent(s);
   toast(route.length?`Submitted ${id}. ${route[0].name} has been asked to approve it.`:`Submitted ${id}.`,6000);
@@ -534,12 +560,12 @@ function settingsEvents(){
 /* ---------- start-up ---------- */
 function setMe(p){S.me={email:lc(p.email),name:p.name,campus:p.campus||'',dept:p.dept||''}}
 function openFromHash(){const m=location.hash.match(/^#sub=(.+)$/);if(!m)return;const id=decodeURIComponent(m[1]);const s=S.subs.find(x=>x.id===id);if(!s)return;
- S.sel=id;S.view=(s.status==='Pending'&&cur(s)?.email===S.me.email)?'approve':s.by.email===S.me.email?'mine':canDash()?'dash':'approve';history.replaceState(null,'',location.pathname)}
+ S.sel=id;S.view=canAct(s)?'approve':s.by.email===S.me.email?'mine':canDash()?'dash':'approve';history.replaceState(null,'',location.pathname)}
 function demo(){
- S.demo=true;let d=null;try{d=JSON.parse(localStorage.getItem('sf_demo')||'null')}catch(e){}
+ S.demo=true;let d=null;try{d=JSON.parse(localStorage.getItem('sf_demo2')||'null')}catch(e){}
  S.subs=d?d.subs:demoData();S.forms=d?d.forms:clone(DEFAULT_FORMS);S.cfg=d?d.cfg:clone(DEMO_CFG);
- setMe(DEMO_PEOPLE[0]);S.loaded=true;
- $('#banner').innerHTML='<div class="wrap"><p><b>Preview.</b> This is sample data in your browser only, and no emails are sent. Use “viewing as” to switch between a teacher, a head of department, a principal and the ICT administrator. Fill in config.js to connect it to Microsoft 365.</p></div>';
+ S.me=null;S.loaded=true;
+ $('#banner').innerHTML='<div class="wrap"><p><b>Preview.</b> This is sample data in your browser only, and no emails are sent. Sign out to try another login: staff, campus manager or ICT admin. Fill in config.js to connect it to Microsoft 365.</p></div>';
  render()}
 function msPage(html){$('#nav').innerHTML='';$('#main').innerHTML=`<div style="max-width:70ch">${html}</div>`}
 function showMsSignIn(){msPage(`<h1>Sign in</h1><p>Use your school Microsoft account.</p><button class="btn primary" id="mslogin">Sign in with Microsoft</button>`);$('#mslogin').onclick=()=>MS.pca.loginRedirect({scopes:SCOPES,prompt:'select_account'})}
@@ -556,7 +582,7 @@ async function setupLists(){
   for(const[k,n]of Object.entries(LISTS)){if(MS.lists[k])continue;
    const j=await gx('POST',`/sites/${MS.siteId}/lists`,{displayName:n,columns:cols[k],list:{template:'genericList'}},{scopes:['Sites.Manage.All']});MS.lists[k]=j.id}
   await sleep(1500);
-  await putItem('settings',{...clone(DEFCFG),campuses:S.me.campus?[S.me.campus]:['Main campus'],roles:[{email:S.me.email,name:S.me.name,role:'Admin',campus:'All'}],id:'main'});
+  await putItem('settings',{...clone(DEFCFG),roles:[{email:S.me.email,name:S.me.name,role:'Admin',campus:'All'}],id:'main'});
   for(const f of DEFAULT_FORMS)await putItem('forms',clone(f));
   toast('Lists created. You’re the first Admin — add your campuses and role holders under People & settings.',8000);
   await refreshAll(true);S.view='settings';render()}
