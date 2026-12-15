@@ -144,17 +144,21 @@ const ROLE_SUGGEST=['Campus manager','Admin','Leadership','Campus Principal','WH
 
 /* ---------- state ---------- */
 const CONF=window.SF_CONFIG||{};
-const S={notes:[],demo:false,loaded:false,me:null,subs:[],forms:[],cfg:clone(DEFCFG),view:'new',formId:null,sel:null,editing:null,F:{campus:'',dept:'',form:'',status:'',from:'',to:'',q:''}};
-const isAdmin=()=>S.cfg.roles.some(r=>r.role==='Admin'&&lc(r.email)===S.me.email);
-const holds=(role,campus)=>S.cfg.roles.some(r=>r.role===role&&lc(r.email)===S.me.email&&(!campus||!r.campus||r.campus==='All'||r.campus===campus));
-const managerCampuses=()=>S.cfg.roles.filter(r=>r.role==='Campus manager'&&lc(r.email)===S.me.email).map(r=>r.campus||'All');
-const myRole=()=>isAdmin()?'admin':managerCampuses().length?'manager':'staff';
+const S={viewAs:(()=>{try{return localStorage.getItem('sf_view')||''}catch(e){return ''}})(),notes:[],demo:false,loaded:false,me:null,subs:[],forms:[],cfg:clone(DEFCFG),view:'new',formId:null,sel:null,editing:null,F:{campus:'',dept:'',form:'',status:'',from:'',to:'',q:''}};
+const realAdmin=()=>S.cfg.roles.some(r=>r.role==='Admin'&&lc(r.email)===S.me.email);
+const realManager=()=>S.cfg.roles.some(r=>(r.role==='Campus manager'||r.role==='Leadership')&&lc(r.email)===S.me.email);
+const views=()=>[...(realAdmin()?['admin']:[]),...(realManager()?['manager']:[]),'staff'];
+const viewAs=()=>{const v=views();return v.includes(S.viewAs)?S.viewAs:v[0]};
+const isAdmin=()=>viewAs()==='admin';
+const holds=(role,campus)=>viewAs()!=='staff'&&S.cfg.roles.some(r=>r.role===role&&lc(r.email)===S.me.email&&(!campus||!r.campus||r.campus==='All'||r.campus===campus));
+const managerCampuses=()=>viewAs()==='staff'?[]:S.cfg.roles.filter(r=>r.role==='Campus manager'&&lc(r.email)===S.me.email).map(r=>r.campus||'All');
+const myRole=()=>viewAs();
 const ROLE_NAME={admin:'ICT admin',manager:'Campus manager',staff:'Staff'};
-const leaderCampuses=()=>S.cfg.roles.filter(r=>(r.role==='Leadership'||r.role==='Campus manager')&&lc(r.email)===S.me.email).map(r=>r.campus||'All');
+const leaderCampuses=()=>viewAs()==='staff'?[]:S.cfg.roles.filter(r=>(r.role==='Leadership'||r.role==='Campus manager')&&lc(r.email)===S.me.email).map(r=>r.campus||'All');
 const canDash=()=>isAdmin()||leaderCampuses().length>0;
 const cur=s=>s.route&&s.route[s.step];
 const mine=()=>S.subs.filter(s=>s.by.email===S.me.email);
-const canAct=s=>s.status==='Pending'&&!!cur(s)&&(isAdmin()||cur(s).email===S.me.email||(!!cur(s).role&&holds(cur(s).role,s.campus)));
+const canAct=s=>viewAs()!=='staff'&&s.status==='Pending'&&!!cur(s)&&(isAdmin()||cur(s).email===S.me.email||(!!cur(s).role&&holds(cur(s).role,s.campus)));
 const toApprove=()=>S.subs.filter(canAct);
 const decided=()=>S.subs.filter(s=>(s.hist||[]).some(x=>x.by===S.me.email&&/^(Approved|Rejected|Asked)/.test(x.what))&&!canAct(s));
 const visibleInDash=()=>{if(isAdmin())return S.subs;const c=leaderCampuses();return c.includes('All')?S.subs:S.subs.filter(s=>c.includes(s.campus))};
@@ -244,7 +248,7 @@ function vLogin(){
    <button class="btn primary" type="submit">Sign in as ICT admin</button></form>
  </div>`}
 function loginEvents(){
- const done=p=>{setMe(p);S.view='';S.sel=null;render();window.scrollTo(0,0)};
+ const done=p=>{setMe(p);S.viewAs='';S.view='';S.sel=null;render();window.scrollTo(0,0)};
  $('#lg_staff').onsubmit=e=>{e.preventDefault();const n=$('#lg_name').value.trim(),c=$('#lg_campus').value;
   if(!n||!c){$('#lg_err').textContent='Enter your name and choose your campus.';return}
   const known=DEMO_STAFF.find(p=>lc(p.name)===lc(n));done(known?{...known,campus:c}:{email:slug(n).replace(/_/g,'.')+'@example.edu.au',name:n,campus:c})};
@@ -330,12 +334,15 @@ function navItems(){
  else n.push(['approve','To approve',toApprove().length],['dash','All requests'],['forms','Forms & workflows'],['settings','People & settings']);
  return n}
 function go(v,extra){S.view=v;Object.assign(S,extra||{});render();window.scrollTo(0,0)}
+const VIEW_LABEL={admin:'ICT admin',manager:'Campus manager',staff:'Staff (submit forms)'};
+function switcher(){const v=views();if(v.length<2)return '';return ` · view as <select id="viewas" aria-label="View as">${v.map(x=>`<option value="${x}" ${x===viewAs()?'selected':''}>${VIEW_LABEL[x]}</option>`).join('')}</select>`}
+function bindSwitcher(){const el=$('#viewas');if(el)el.onchange=()=>{S.viewAs=el.value;try{localStorage.setItem('sf_view',el.value)}catch(e){}S.sel=null;S.view='';render()}}
 function whoLine(){
  if(!S.me){$('#who').textContent='';return}
- if(S.demo){$('#who').innerHTML=`Signed in as ${h(S.me.name)} · ${h(ROLE_NAME[myRole()])}${myRole()==='manager'?' ('+h(managerCampuses().join(', '))+')':''} <button id="so">Sign out</button> <button id="reset">Reset sample data</button>`;
-  $('#so').onclick=()=>{S.me=null;S.sel=null;S.view='';render()};
+ if(S.demo){$('#who').innerHTML=`Signed in as ${h(S.me.name)} · ${h(ROLE_NAME[myRole()])}${myRole()==='manager'?' ('+h(managerCampuses().join(', '))+')':''}${switcher()} <button id="so">Sign out</button> <button id="reset">Reset sample data</button>`;bindSwitcher();
+  $('#so').onclick=()=>{S.me=null;S.sel=null;S.view='';S.viewAs='';render()};
   $('#reset').onclick=()=>{try{localStorage.removeItem('sf_demo3')}catch(e){}location.reload()};return}
- $('#who').innerHTML=`Signed in as ${h(S.me.name)} · ${h(ROLE_NAME[myRole()])}${myRole()==='manager'?' ('+h(managerCampuses().join(', '))+')':''} <button id="so">Sign out</button>`;
+ $('#who').innerHTML=`Signed in as ${h(S.me.name)} · ${h(ROLE_NAME[myRole()])}${myRole()==='manager'?' ('+h(managerCampuses().join(', '))+')':''}${switcher()} <button id="so">Sign out</button>`;bindSwitcher();
  $('#so').onclick=()=>MS.pca.logoutRedirect({account:MS.account})}
 function render(){
  whoLine();
