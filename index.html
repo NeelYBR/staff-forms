@@ -346,10 +346,29 @@ function whoLine(){
  if(S.demo&&!MS){$('#who').innerHTML=`Signed in as ${h(S.me.name)} · ${h(ROLE_NAME[myRole()])}${myRole()==='manager'?' ('+h(managerCampuses().join(', '))+')':''}${switcher()} <button id="so">Sign out</button> <button id="reset">Reset sample data</button>`;bindSwitcher();
   $('#so').onclick=()=>{S.me=null;S.sel=null;S.view='';S.viewAs='';render()};
   $('#reset').onclick=()=>{try{localStorage.removeItem('sf_demo3')}catch(e){}location.reload()};return}
- $('#who').innerHTML=`Signed in as ${h(S.me.name)} · ${h(ROLE_NAME[myRole()])}${myRole()==='manager'?' ('+h(managerCampuses().join(', '))+')':''}${switcher()} <button id="so">Sign out</button>`;bindSwitcher();
- $('#so').onclick=()=>MS.pca.logoutRedirect({account:MS.account})}
+ $('#who').innerHTML=`Signed in as ${h(S.me.name)}${S.chosen?' · '+h(ROLE_NAME[myRole()]):''} ${S.chosen?'<button id="sw">Switch login</button>':''} <button id="so">Sign out</button>`;
+ if($('#sw'))$('#sw').onclick=()=>{S.chosen=false;S.loginErr='';S.sel=null;try{sessionStorage.removeItem('sf_login')}catch(e){}render()};
+ $('#so').onclick=()=>{try{sessionStorage.removeItem('sf_login')}catch(e){}MS.pca.logoutRedirect({account:MS.account})}}
+const LOGINS=[['staff','Staff','Fill in and submit forms, and follow where they’re up to.'],['manager','Campus manager','Review and approve forms for your campus.'],['admin','ICT admin','See and approve requests from all five campuses, and manage forms and people.']];
+function vChooser(){
+ return `<h1>Sign in</h1><p class="mute" style="max-width:68ch">Choose your login. Each one signs in with your school Microsoft account.</p>
+ ${S.loginErr?`<p class="bad" role="alert" style="max-width:68ch">${h(S.loginErr)}</p>`:''}
+ <div class="picks" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">${LOGINS.map(([k,t,d])=>`<div class="card"><h2>${t}</h2><p class="note">${d}</p><button class="btn primary" data-login="${k}">${S.me?'Continue as '+t:'Sign in with Microsoft'}</button></div>`).join('')}</div>
+ ${S.me?`<p class="note" style="margin-top:20px">Signed in as ${h(S.me.email)}. <a href="#" id="otheracct">Use a different Microsoft account</a></p>`:''}`}
+function pickLogin(role){
+ try{sessionStorage.setItem('sf_login',role)}catch(e){}
+ if(!S.me){MS.pca.loginRedirect({scopes:SCOPES,prompt:'select_account'});return}
+ applyLogin(role)}
+function applyLogin(role){
+ if(!views().includes(role)){S.loginErr=`${S.me.email} isn’t set up as ${role==='admin'?'an ICT admin':'a campus manager'}. Sign in as Staff, or ask ICT to give you access.`;try{sessionStorage.removeItem('sf_login')}catch(e){}S.chosen=false;render();return}
+ S.loginErr='';S.viewAs=role;S.chosen=true;S.view='';S.sel=null;render()}
+function chooserEvents(){
+ $$('[data-login]').forEach(b=>b.onclick=()=>pickLogin(b.dataset.login));
+ const o=$('#otheracct');if(o)o.onclick=e=>{e.preventDefault();try{sessionStorage.removeItem('sf_login')}catch(x){}MS.pca.loginRedirect({scopes:SCOPES,prompt:'select_account'})}}
 function render(){
+ if(MS&&S.me&&S.loaded&&!S.chosen&&!S.loginErr){let w='';try{w=sessionStorage.getItem('sf_login')||''}catch(e){}if(w){applyLogin(w);return}}
  whoLine();
+ if(MS&&S.loaded&&!S.chosen){$('#nav').innerHTML='';$('#main').innerHTML=vChooser();chooserEvents();return}
  const items=S.me&&S.loaded?navItems():[];
  if(S.me&&S.loaded&&!items.some(i=>i[0]===S.view)&&!(S.view==='fill'&&myRole()==='staff')&&!(S.view==='edit'&&isAdmin()))S.view=items[0][0];
  const navv=S.view==='fill'?'new':S.view==='edit'?'forms':S.view;
@@ -587,7 +606,7 @@ function connectLocal(){
   S.subs=d?d.subs:[];S.notes=d&&d.notes||[];S.forms=d?d.forms:clone(DEFAULT_FORMS);S.cfg=d?d.cfg:cfg;
   S.loaded=true;$('#banner').innerHTML='';openFromHash();render()})}
 function msPage(html){$('#nav').innerHTML='';$('#main').innerHTML=`<div style="max-width:70ch">${html}</div>`}
-function showMsSignIn(){msPage(`<h1>Sign in</h1><p>Use your school Microsoft account.</p><button class="btn primary" id="mslogin">Sign in with Microsoft</button>`);$('#mslogin').onclick=()=>MS.pca.loginRedirect({scopes:SCOPES,prompt:'select_account'})}
+function showMsSignIn(){S.loaded=true;render();return;msPage(`<h1>Sign in</h1><p>Use your school Microsoft account.</p><button class="btn primary" id="mslogin">Sign in with Microsoft</button>`);$('#mslogin').onclick=()=>MS.pca.loginRedirect({scopes:SCOPES,prompt:'select_account'})}
 function showSetup(){
  msPage(`<h1>First-time setup</h1><p>The Staff Forms lists aren’t in the SharePoint site yet. An ICT administrator who owns that site should create them once. This adds three lists to <b>${h(CONF.siteUrl)}</b>: ${Object.values(LISTS).map(h).join(', ')}, with six starter forms. You’ll become the first Admin.</p>
  <button class="btn primary" id="mksetup">Create the lists</button><p class="note">Staff who see this page should ask ICT to finish setting up Staff Forms.</p>`);
